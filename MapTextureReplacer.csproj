@@ -19,7 +19,7 @@
 		
 		<!--The file where mod information which is required for publishing mod on PDX mods are stored-->
 		<PublishConfigurationPath>Properties\PublishConfiguration.xml</PublishConfigurationPath>
-		<Version>3.0</Version>
+		<Version>3.0.1</Version>
 	</PropertyGroup>
 	
 	<!--Imports must be after PropertyGroup block-->
