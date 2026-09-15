@@ -50,7 +50,7 @@ If you like this mod be sure to leave an upvote! Thanks
   <!--Link to the forum post where the mod can be discussed-->
   <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/map-texture-replacer.1644700/" />
   <!--Version of the mod-->
-  <ModVersion Value="3.0" />
+  <ModVersion Value="3.0.1" />
   <!--Recommended version of the base game to use the mod-->
   <GameVersion Value="1.*" />
   <!--Dependency for the mod, can be set multiple times-->
@@ -58,7 +58,9 @@ If you like this mod be sure to leave an upvote! Thanks
   <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
   <ChangeLog>
 # v3.0.1
-* Patch v1.6.2f1 compatiblity, fixed tabs in main window not showing full text
+* Patch v1.6.2f1 compatiblity
+* Fixed tabs in main window not showing full text
+* Removed underline underneath tabs in legacy UI game mode
   </ChangeLog>
   <!--External link. supported types are discord, github, youtube, twitch, x, paypal, patreon-->
   <ExternalLink Type="youtube" Url="https://www.youtube.com/watch?v=SVhGONBBeIw" />

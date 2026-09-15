@@ -8,3 +8,7 @@
     padding-top: 10rem !important;
     padding-bottom: 5rem !important;
 }
+
+:global(.legacy-interface) .tabBar {
+    border-bottom-style: none !important;
+}
