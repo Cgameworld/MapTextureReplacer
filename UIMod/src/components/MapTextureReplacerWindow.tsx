@@ -198,7 +198,7 @@ const MapTextureReplacerWindow: React.FC = () => {
                     ))}
                 </TabBar>
 
-                <Scrollable vertical trackVisibility="scrollable" style={{ maxHeight: '570rem', marginTop: '8rem' }}>
+                <Scrollable vertical trackVisibility="reserve" style={{ maxHeight: '570rem', marginTop: '8rem' }}>
                     {activeContent}
                 </Scrollable>
 
