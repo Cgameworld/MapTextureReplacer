@@ -2,12 +2,25 @@
     text-transform: initial !important;
     overflow-x: visible;
     border-radius: 9rem;
+    flex: 0 0 auto !important;
+    margin-bottom: 8rem !important;
+    margin-left: 0rem !important;
+    margin-right: 6rem !important;
+    padding-left: 0rem !important;
+    padding-right: 0rem !important;
+}
+
+.tabLabel {
+    text-align: center;
 }
 
 .tabBar {
-    --minTabWidth: 70rem !important;
-    padding-top: 10rem !important;
-    padding-bottom: 5rem !important;
+    --minTabWidth: 0rem !important;
+    flex-wrap: wrap !important;
+    justify-content: flex-start !important;
+    height: auto !important;
+    padding-top: 5rem !important;
+    padding-left: 13rem !important;
 }
 
 :global(.legacy-interface) .tabBar {

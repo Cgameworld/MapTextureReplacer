@@ -126,9 +126,9 @@ const MapTextureReplacerWindow: React.FC = () => {
         { value: 'loadzipfile', label: 'Load from zip...' },
     ];
 
-    const TABS: { id: string; label: string; content: React.ReactNode }[] = [
+    const TABS: { id: string; label: string; width: number; content: React.ReactNode }[] = [
         {
-            id: 'GRASS', label: 'Grass', content: (
+            id: 'GRASS', label: 'Grass', width: 84, content: (
                 <>
                     <TextureSelect index={0} label="Grass Diffuse" packOptions={packOptions} />
                     <TextureSelect index={1} label="Grass Normal" packOptions={packOptions} />
@@ -137,7 +137,7 @@ const MapTextureReplacerWindow: React.FC = () => {
             )
         },
         {
-            id: 'DIRT', label: 'Dirt', content: (
+            id: 'DIRT', label: 'Dirt', width: 80, content: (
                 <>
                     <TextureSelect index={2} label="Dirt Diffuse" packOptions={packOptions} />
                     <TextureSelect index={3} label="Dirt Normal" packOptions={packOptions} />
@@ -146,7 +146,7 @@ const MapTextureReplacerWindow: React.FC = () => {
             )
         },
         {
-            id: 'ROCK', label: 'Rock', content: (
+            id: 'ROCK', label: 'Rock', width: 82, content: (
                 <>
                     <TextureSelect index={4} label="Rock Diffuse" packOptions={packOptions} />
                     <TextureSelect index={5} label="Rock Normal" packOptions={packOptions} />
@@ -155,7 +155,7 @@ const MapTextureReplacerWindow: React.FC = () => {
             )
         },
         {
-            id: 'PAINTED', label: 'Painted', content: (
+            id: 'TEXTURE_PAINT', label: 'Texture Paint', width: 139, content: (
                 <>
                     {[1, 2, 3, 4].map(n => (
                         <React.Fragment key={n}>
@@ -164,12 +164,15 @@ const MapTextureReplacerWindow: React.FC = () => {
                             <TilingSliderList group="extra" extra={n} />
                         </React.Fragment>
                     ))}
-                    <ResetTilingButton group="extra" label="Painted" />
+                    <ResetTilingButton group="extra" label="Texture Paint" />
                 </>
             )
         },
         {
-            id: 'COMMON', label: 'Common', content: <TilingSliders group="common" resetLabel="Common" />
+            id: 'ROAD_EDGE', label: 'Road Edge', width: 120, content: <TilingSliders group="roadedge" resetLabel="Road Edge" />
+        },
+        {
+            id: 'COMMON', label: 'Common', width: 100, content: <TilingSliders group="common" resetLabel="Common" />
         },
     ];
 
@@ -190,7 +193,7 @@ const MapTextureReplacerWindow: React.FC = () => {
                 <TabBar className={styles.tabBar}>
                     {TABS.map(tab => (
                         <Tab key={tab.id} id={tab.id} selectedId={activeTab} onSelect={onSelectTab} className={styles.tab}>
-                            {tab.label}
+                            <div className={styles.tabLabel} style={{ width: `${tab.width}rem` }}>{tab.label}</div>
                         </Tab>
                     ))}
                 </TabBar>
