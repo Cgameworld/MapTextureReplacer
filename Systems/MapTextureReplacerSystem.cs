@@ -412,9 +412,10 @@ namespace MapTextureReplacer.Systems
                     Mod.errorLog.Error($"Malformed pack config '{packId}', check the JSON file. {ex.Message}");
                 }
             }
-            else if (m_prefabSystem.TryGetPrefab(PrefabIDParse(current), out PrefabBase newPrefab) && newPrefab is TerrainRenderSettingsPrefab terrainSettings)
+            else if (PackPrefab(current) is TerrainRenderSettingsPrefab terrainSettings)
             {
                 LoadAllFromPrefab(terrainSettings, PrefabIDParse(current).GetName(), current);
+                ApplyPrefabPackFloats(terrainSettings);
             }
 
             PrepareTextureFloatSliders();
@@ -708,10 +709,11 @@ namespace MapTextureReplacer.Systems
             textureFloatsJsonString = JsonConvert.SerializeObject(entries);
         }
 
-        private Dictionary<string, float> ReadFloatFields()
+        private Dictionary<string, float> ReadFloatFields() => ReadFloatFields(ActivePrefab());
+
+        private Dictionary<string, float> ReadFloatFields(TerrainRenderSettingsPrefab prefab)
         {
             Dictionary<string, float> textureSettingFloats = new Dictionary<string, float>();
-            TerrainRenderSettingsPrefab prefab = ActivePrefab();
             if (prefab == null) return textureSettingFloats;
 
             foreach (FieldInfo field in prefab.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic))
@@ -965,7 +967,7 @@ namespace MapTextureReplacer.Systems
         {
             if (m_defaultFloats == null) return null;
             Dictionary<string, float> baseline = new Dictionary<string, float>(m_defaultFloats);
-            foreach (var kv in InferredTilingForActivePack()) baseline[kv.Key] = kv.Value;
+            foreach (var kv in PackFloatsForActivePack()) baseline[kv.Key] = kv.Value;
             return baseline;
         }
 
@@ -980,6 +982,31 @@ namespace MapTextureReplacer.Systems
         {
             foreach (var kv in InferredTilingFromConfig(config)) ChangeFloatField(kv.Key, kv.Value);
         }
+
+        //prefab packs bring their own float settings, copied onto the active prefab as in-memory edits like tiling
+        private void ApplyPrefabPackFloats(TerrainRenderSettingsPrefab source)
+        {
+            foreach (KeyValuePair<string, float> kv in PrefabPackFloats(source)) SetFieldValue(kv.Key, kv.Value);
+            PushAllTilingShaders();
+        }
+
+        //empty for the map's own prefab since the captured defaults already hold its values
+        private Dictionary<string, float> PrefabPackFloats(TerrainRenderSettingsPrefab source) =>
+            source != null && source != ActivePrefab()
+                ? ReadFloatFields(source).Where(kv => SourceHasMaterial(source, kv.Key)).ToDictionary(kv => kv.Key, kv => kv.Value)
+                : new Dictionary<string, float>();
+
+        //a material the source has no texture for keeps the map's texture, so it keeps the map's settings too (mirrors the game's fallback)
+        private static bool SourceHasMaterial(TerrainRenderSettingsPrefab source, string fieldName)
+        {
+            string group = GroupForField(fieldName);
+            if (group == "extra") return PrefabHasSlot(source, $"colossal_TerrainExtra{ExtraIndexOf(fieldName)}Diffuse");
+            if (group == "grass" || group == "dirt" || group == "rock") return PrefabHasSlot(source, $"colossal_Terrain{char.ToUpper(group[0])}{group.Substring(1)}Diffuse");
+            return true;
+        }
+
+        private TerrainRenderSettingsPrefab PackPrefab(string packId) =>
+            !string.IsNullOrEmpty(packId) && m_prefabSystem.TryGetPrefab(PrefabIDParse(packId), out PrefabBase prefab) ? prefab as TerrainRenderSettingsPrefab : null;
 
         private static readonly string[] LegacyRockTilingKeys =
         {
@@ -1016,9 +1043,10 @@ namespace MapTextureReplacer.Systems
             return rock;
         }
 
-        private Dictionary<string, float> InferredTilingForActivePack()
+        private Dictionary<string, float> PackFloatsForActivePack()
         {
             string active = Mod.Options.ActiveDropdown;
+            if (PackPrefab(active) is TerrainRenderSettingsPrefab packPrefab) return PrefabPackFloats(packPrefab);
             if (string.IsNullOrEmpty(active) || !active.EndsWith(".json") || !File.Exists(active))
                 return new Dictionary<string, float>();
             try
