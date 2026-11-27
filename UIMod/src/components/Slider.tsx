@@ -1,4 +1,4 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import engine from 'cohtml/cohtml';
 import { VanillaComponentsResolver } from '../../types/internal';
 
@@ -16,31 +16,21 @@ const Slider: React.FC<SliderProps> = ({ title, min, max, value, step = 0.01, al
     const { DescriptionTooltip } = VanillaComponentsResolver.instance;
     // snap to the step and clean up floating-point drift (e.g. 1.2000000000000002 -> 1.2)
     const snap = (v: number) => Math.round(Math.round(v / step) * step * 1e6) / 1e6;
-    const [sliderWidth, setSliderWidth] = useState(0);
+    const [sliderValue, setSliderValue] = useState(value);
     const [inputValue, setInputValue] = useState<number | string>(value);
     const sliderRef = useRef<HTMLDivElement | null>(null);
-    const scaleRef = useRef(1);
     const draggingRef = useRef(false);
-
-    // 155.90866 is the track width (rem) at the default UI scale; refined on drag from the live rect.
-    const syncFromValue = (v: number) => {
-        const scale = (max - min) / 155.90866;
-        scaleRef.current = scale;
-        const width = (v - min) / scale;
-        setSliderWidth(width > max / scale ? max / scale : width);
-        setInputValue(v);
-    };
-
-    useLayoutEffect(() => {
-        syncFromValue(value);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
 
     // keep the slider in sync when the value changes externally (e.g. Reset Tiling)
     useEffect(() => {
-        if (!draggingRef.current) syncFromValue(value);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        if (!draggingRef.current) {
+            setSliderValue(value);
+            setInputValue(value);
+        }
     }, [value]);
+
+    // clamped percentage like the vanilla slider, so out-of-range values pin to the track ends
+    const fillPercent = Math.min(Math.max((sliderValue - min) / (max - min), 0), 1) * 100;
 
     const handleMouseDown = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -49,11 +39,9 @@ const Slider: React.FC<SliderProps> = ({ title, min, max, value, step = 0.01, al
         const handleMouseMove = (event: MouseEvent) => {
             if (!sliderRef.current) return;
             const rect = sliderRef.current.getBoundingClientRect();
-            const scale = (max - min) / rect.width;
-            scaleRef.current = scale;
-            const newWidth = Math.min(Math.max(event.clientX - rect.left, 0), rect.width);
-            setSliderWidth(newWidth);
-            const newValue = snap(min + newWidth * scale);
+            const fraction = Math.min(Math.max((event.clientX - rect.left) / rect.width, 0), 1);
+            const newValue = snap(min + fraction * (max - min));
+            setSliderValue(newValue);
             setInputValue(newValue);
             onChange(newValue);
             engine.trigger('audio.playSound', 'drag-slider', 1);
@@ -74,8 +62,7 @@ const Slider: React.FC<SliderProps> = ({ title, min, max, value, step = 0.01, al
         setInputValue(raw);
         const num = Number(raw);
         if (!isNaN(num)) {
-            if (num >= min && num <= max) setSliderWidth((num - min) / scaleRef.current);
-            else if (num > max) setSliderWidth(max / scaleRef.current);
+            setSliderValue(num);
             onChange(num);
         }
     };
@@ -95,7 +82,7 @@ const Slider: React.FC<SliderProps> = ({ title, min, max, value, step = 0.01, al
                     <div className="slider-container_Q_K" style={{ height: '10rem' }}>
                         <div className="slider_KXG slider_pUS horizontal slider_ROT">
                             <div className="track-bounds_H8_" ref={sliderRef}>
-                                <div className="range-bounds_lNt" style={{ width: `${(sliderWidth / (window.innerWidth / 1920))}rem` }} onMouseDown={handleMouseDown}>
+                                <div className="range-bounds_lNt" style={{ width: `${fillPercent}%` }} onMouseDown={handleMouseDown}>
                                     <div className="range_nHO range_iUN"></div>
                                     <div className="thumb-container_aso">
                                         <div className="thumb_kkL"></div>

@@ -13,7 +13,7 @@ import {
     WindowOpen$, SetWindowOpen,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
     ChangePack, SetActivePackDropdown, ResetTextureSelectData, OpenTextureZip,
-    ChangeFloatField, ResetTiling, SetRoadsideVisual,
+    ChangeFloatField, ResetTiling, ResetGroupTextures, SetRoadsideVisual,
 } from '../bindings';
 
 // mirrors the vanilla Gameplay > Roadside Visuals option
@@ -76,9 +76,10 @@ const TilingSliderList: React.FC<{ group: string; extra?: number }> = ({ group, 
     );
 };
 
-const ResetTilingButton: React.FC<{ group: string; label: string }> = ({ group, label }) => (
+// textures reset before tiling so the tiling push lands after ApplyRenderSettings
+const ResetTilingButton: React.FC<{ group: string; label: string; resetTextures?: boolean }> = ({ group, label, resetTextures }) => (
     <div className="field_MBO" style={{ minHeight: '52.5rem' }}>
-        <button className="button_WWa button_SH8" onClick={() => { ResetTiling(group); engine.trigger('audio.playSound', 'select-item', 1); }}>
+        <button className="button_WWa button_SH8" onClick={() => { if (resetTextures) ResetGroupTextures(group); ResetTiling(group); engine.trigger('audio.playSound', 'select-item', 1); }}>
             Reset {label}
         </button>
     </div>
@@ -197,7 +198,7 @@ const MapTextureReplacerWindow: React.FC = () => {
                             <TilingSliderList group="extra" extra={i + 1} />
                         </React.Fragment>
                     ))}
-                    <ResetTilingButton group="extra" label="Texture Paint" />
+                    <ResetTilingButton group="extra" label="Texture Paint" resetTextures />
                 </>
             )
         },

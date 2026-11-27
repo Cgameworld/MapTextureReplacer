@@ -546,6 +546,21 @@ namespace MapTextureReplacer.Systems
             if (HasActiveTerrain()) m_terrainMaterialSystem.ApplyRenderSettings();
         }
 
+        public void ResetGroupTextures(string group)
+        {
+            for (int i = 0; i < SlotOrder.Length; i++)
+            {
+                if (GroupForField(SlotOrder[i]) == group)
+                {
+                    m_overrides.Remove(SlotOrder[i]);
+                    textureSelectData[i] = new KeyValuePair<string, string>("Default", "none");
+                }
+            }
+            SetTextureSelectDataJson();
+
+            if (HasActiveTerrain()) m_terrainMaterialSystem.ApplyRenderSettings();
+        }
+
         public void ResetTextureSelectData()
         {
             textureSelectData = DefaultSelectData();
