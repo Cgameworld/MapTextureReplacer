@@ -24,7 +24,21 @@ interface FloatEntry {
     group: string;
     extra: number;  // parent Extra index (1-4), 0 for non-extra fields
     alert?: string | null;  // legacy-pack value that was ignored on load; shown as a warning triangle tooltip
+    options?: { value: number; label: string }[] | null;  // set for enum fields (e.g. roadside material), rendered as a dropdown
 }
+
+const FloatDropdown: React.FC<{ entry: FloatEntry }> = ({ entry }) => (
+    <div className="field_MBO" style={{ minHeight: '52.5rem' }}>
+        <div className="label_DGc label_ZLb">{entry.label}</div>
+        <div style={{ width: '67%' }}>
+            <Dropdown
+                options={(entry.options ?? []).map(o => ({ value: String(o.value), label: o.label }))}
+                selected={String(entry.value)}
+                onSelectionChanged={(v) => ChangeFloatField(entry.name, Number(v))}
+            />
+        </div>
+    </div>
+);
 
 const useFloats = (): FloatEntry[] => {
     const raw = useValue(TextureFloats$);
@@ -36,9 +50,10 @@ const TilingSliderList: React.FC<{ group: string; extra?: number }> = ({ group, 
     const matching = useFloats().filter(f => f.group === group && (extra === undefined || f.extra === extra));
     return (
         <>
-            {matching.map(f => (
-                <Slider key={f.name} title={f.label} min={f.min} max={f.max} value={f.value} alert={f.alert} onChange={(v) => ChangeFloatField(f.name, v)} />
-            ))}
+            {matching.map(f => f.options
+                ? <FloatDropdown key={f.name} entry={f} />
+                : <Slider key={f.name} title={f.label} min={f.min} max={f.max} value={f.value} alert={f.alert} onChange={(v) => ChangeFloatField(f.name, v)} />
+            )}
         </>
     );
 };

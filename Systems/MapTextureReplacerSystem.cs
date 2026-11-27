@@ -623,7 +623,7 @@ namespace MapTextureReplacer.Systems
         private static readonly (string token, string group)[] FieldGroupRules = new (string, string)[]
         {
             ("Extra", "extra"),
-            ("RoadEdge", "roadedge"),
+            ("Roadside", "roadedge"),
             ("Grass", "grass"),
             ("Dirt", "dirt"),
             ("Rock", "rock"),
@@ -667,6 +667,7 @@ namespace MapTextureReplacer.Systems
             foreach (KeyValuePair<string, float> entry in ReadFloatFields().OrderBy(e => FieldSortRank(e.Key)))
             {
                 float min, max;
+                FieldInfo lowestField = GetLowestField(entry.Key);
                 var matchingRange = SliderRangeOverrides.Ranges.FirstOrDefault(r => entry.Key.Contains(r.Key));
                 if (!string.IsNullOrEmpty(matchingRange.Key))
                 {
@@ -675,7 +676,7 @@ namespace MapTextureReplacer.Systems
                 }
                 else
                 {
-                    RangeAttribute rangeAttr = GetLowestField(entry.Key).GetCustomAttribute<RangeAttribute>();
+                    RangeAttribute rangeAttr = lowestField.GetCustomAttribute<RangeAttribute>();
                     min = rangeAttr?.min ?? 0f;
                     max = rangeAttr?.max ?? 100f;
                 }
@@ -691,6 +692,11 @@ namespace MapTextureReplacer.Systems
                     extra = ExtraIndexOf(entry.Key),
                     alert = m_ignoredRockTiling.TryGetValue(entry.Key, out float originalRock)
                         ? $"Original value {originalRock:0.###}, changed to new system default"
+                        : null,
+                    options = lowestField.FieldType.IsEnum
+                        ? Enum.GetValues(lowestField.FieldType).Cast<object>()
+                            .Select(v => new { value = Convert.ToInt32(v), label = Regex.Replace(v.ToString(), "(?<=[A-Za-z])(?=[0-9])", " ") })
+                            .ToArray()
                         : null,
                 });
             }
@@ -742,6 +748,16 @@ namespace MapTextureReplacer.Systems
                     textureSettingFloats[$"{field.Name}.m_FarDistance"] = terrainBlurDepthData.m_FarDistance;
                     textureSettingFloats[$"{field.Name}.m_NearDistance"] = terrainBlurDepthData.m_NearDistance;
                 }
+                //enum fields (roadside material) ride along as their int value so persistence/reset stay float-only
+                if (value is RoadsideTerrainData roadside)
+                {
+                    foreach (FieldInfo roadsideField in typeof(RoadsideTerrainData).GetFields(BindingFlags.Instance | BindingFlags.Public))
+                    {
+                        object roadsideValue = roadsideField.GetValue(roadside);
+                        if (roadsideValue is float roadsideFloat) textureSettingFloats[$"{field.Name}.{roadsideField.Name}"] = roadsideFloat;
+                        else if (roadsideValue is Enum) textureSettingFloats[$"{field.Name}.{roadsideField.Name}"] = Convert.ToInt32(roadsideValue);
+                    }
+                }
             }
             return textureSettingFloats;
         }
@@ -781,7 +797,17 @@ namespace MapTextureReplacer.Systems
                 obj = field.GetValue(obj);
             }
 
+            Type leafType = chain[chain.Count - 1].field.FieldType;
             object boxed = amount;
+            if (leafType.IsEnum)
+            {
+                boxed = Enum.ToObject(leafType, Mathf.RoundToInt(amount));
+                if (!Enum.IsDefined(leafType, boxed))
+                {
+                    Mod.log.Info($"Ignoring out of range value {amount} for {path}");
+                    return;
+                }
+            }
             for (int i = chain.Count - 1; i >= 0; i--)
             {
                 chain[i].field.SetValue(chain[i].parent, boxed);
@@ -800,6 +826,17 @@ namespace MapTextureReplacer.Systems
             else if (lower.Contains("rocktiling") || lower.Contains("rocklodblend")) PushRockTiling(p);
             else if (lower.Contains("extra")) RefreshExtraShaderVectors(p);
             else if (lower.Contains("triplanar") || lower.Contains("splatmultiplier") || lower.Contains("splatpower")) PushCommonShaderFloats(p);
+            else if (lower.Contains("roadside")) PushRoadside(p);
+        }
+
+        //roadside is baked into the runtime splatmap, the system setters flag a road rebuild + splatmap redraw
+        private void PushRoadside(TerrainRenderSettingsPrefab p)
+        {
+            m_terrainMaterialSystem.RoadsideMaterial = p.m_Roadside.m_Material;
+            m_terrainMaterialSystem.RoadsideMargin = p.m_Roadside.m_Margin;
+            m_terrainMaterialSystem.RoadsideNoiseAmount = p.m_Roadside.m_NoiseAmount;
+            m_terrainMaterialSystem.RoadsideNoiseScale = p.m_Roadside.m_NoiseScale;
+            m_terrainMaterialSystem.RoadsideStrength = p.m_Roadside.m_Strength;
         }
 
         private static void PushCommonShaderFloats(TerrainRenderSettingsPrefab p)
@@ -852,6 +889,7 @@ namespace MapTextureReplacer.Systems
             PushRockTiling(p);
             RefreshExtraShaderVectors(p);
             PushCommonShaderFloats(p);
+            PushRoadside(p);
         }
 
         public void CaptureFloatDefaults()
