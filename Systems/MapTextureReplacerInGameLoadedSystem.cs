@@ -8,7 +8,10 @@ using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Text;
+using System.Text.RegularExpressions;
+using Unity.Entities;
 using Unity.Entities.UniversalDelegates;
 using UnityEngine;
 
@@ -44,24 +47,60 @@ namespace MapTextureReplacer.Systems
                 CheckPrefabs(asset, "pdx");
             }
 
+            AddVanillaPrefabs();
+            m_mapTextureReplacerSystem.SerializeImportedPacksWithSource();
+
             StaticCoroutine.Start(ReapplyTexture(m_mapTextureReplacerSystem));
         }
         private void CheckPrefabs(PrefabAsset asset, string source)
         {
             PrefabBase prefab = asset.Load<PrefabBase>(Array.Empty<IAssetDatabase>());
+            if (prefab is TerrainRenderSettingsPrefab settings) AddTerrainPack(settings, source);
+        }
 
-            if (prefab is TerrainRenderSettingsPrefab settings && settings != null)
+        //vanilla biome prefabs are only reachable through the prefab system's internal list; stock (new map default) goes first
+        private void AddVanillaPrefabs()
+        {
+            FieldInfo prefabsField = typeof(PrefabSystem).GetField("m_Prefabs", BindingFlags.Instance | BindingFlags.NonPublic);
+            if (!(prefabsField?.GetValue(m_prefabSystem) is List<PrefabBase> prefabs))
             {
-                Mod.log.Info(prefab.GetPrefabID().ToString());
-
-                string key = prefab.GetPrefabID().ToString();
-                if (m_mapTextureReplacerSystem.importedPacks.TryAdd(key, settings.name))
-                {
-                    m_mapTextureReplacerSystem.packSources[key] = source;
-                    m_mapTextureReplacerSystem.packValidSlots[key] = m_mapTextureReplacerSystem.ValidSlotsForPrefab(settings);
-                }
-                m_mapTextureReplacerSystem.SerializeImportedPacksWithSource();
+                Mod.log.Info("PrefabSystem.m_Prefabs not found, skipping vanilla terrain prefabs");
+                return;
             }
+
+            TerrainRenderSettingsPrefab stock = StockTerrainPrefab();
+            if (stock != null) AddTerrainPack(stock, "vanilla");
+
+            foreach (PrefabBase prefab in prefabs)
+            {
+                if (prefab is TerrainRenderSettingsPrefab settings && settings.isBuiltin) AddTerrainPack(settings, "vanilla");
+            }
+        }
+
+        private TerrainRenderSettingsPrefab StockTerrainPrefab()
+        {
+            EntityQuery query = GetEntityQuery(ComponentType.ReadOnly<NewMapSettingsData>());
+            return query.TryGetSingleton(out NewMapSettingsData data) && m_prefabSystem.TryGetPrefab(data.m_DefaultTerrainRenderSettings, out TerrainRenderSettingsPrefab stock) ? stock : null;
+        }
+
+        private void AddTerrainPack(TerrainRenderSettingsPrefab settings, string source)
+        {
+            string key = settings.GetPrefabID().ToString();
+            if (m_mapTextureReplacerSystem.importedPacks.TryAdd(key, source == "vanilla" ? VanillaDisplayName(settings.name) : settings.name))
+            {
+                Mod.log.Info($"Found {source} terrain prefab {key}");
+                m_mapTextureReplacerSystem.packSources[key] = source;
+                m_mapTextureReplacerSystem.packValidSlots[key] = m_mapTextureReplacerSystem.ValidSlotsForPrefab(settings);
+            }
+        }
+
+        //"DefaultAridTerrainRenderSettings" -> "Vanilla Arid Theme", "DefaultTerrainRenderSettings" -> "Vanilla Base Theme"
+        private static string VanillaDisplayName(string prefabName)
+        {
+            Match match = Regex.Match(prefabName, "^Default(.*)TerrainRenderSettings$");
+            if (!match.Success) return prefabName;
+            string theme = Regex.Replace(match.Groups[1].Value, "(?<=[a-z0-9])(?=[A-Z])", " ");
+            return $"Vanilla {(theme.Length > 0 ? theme : "Base")} Theme";
         }
 
         static IEnumerator ReapplyTexture(MapTextureReplacerSystem m_mapTextureReplacerSystem)

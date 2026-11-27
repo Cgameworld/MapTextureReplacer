@@ -193,13 +193,12 @@ namespace MapTextureReplacer.Systems
 
         public void SerializeImportedPacksWithSource()
         {
-            var payload = new Dictionary<string, object>(importedPacks.Count);
-            foreach (var entry in importedPacks.OrderBy(e =>
-                packSources.TryGetValue(e.Key, out var s) && s == "local" ? 1 : 0))
+            Dictionary<string, object> payload = new Dictionary<string, object>(importedPacks.Count);
+            foreach (KeyValuePair<string, string> entry in importedPacks.OrderBy(e => SourceRank(PackSource(e.Key))))
             {
-                var src = packSources.TryGetValue(entry.Key, out var s) ? s : "pdx";
+                string src = PackSource(entry.Key);
                 if ((src == "local" && !Mod.Options.ShowLocalPacks)
-                    || (src != "local" && !Mod.Options.ShowDownloadedPacks)) continue;
+                    || (src == "pdx" && !Mod.Options.ShowDownloadedPacks)) continue;
                 payload[entry.Key] = new
                 {
                     name = entry.Value,
@@ -209,6 +208,10 @@ namespace MapTextureReplacer.Systems
             }
             importedPacksJsonString = JsonConvert.SerializeObject(payload);
         }
+
+        private string PackSource(string key) => packSources.TryGetValue(key, out string s) ? s : "pdx";
+
+        private static int SourceRank(string source) => source == "vanilla" ? 0 : source == "local" ? 2 : 1;
 
         protected override void OnUpdate()
         {
@@ -590,6 +593,8 @@ namespace MapTextureReplacer.Systems
             {
                 int i = s.IndexOf(':');
                 int j = s.LastIndexOf(" (", StringComparison.Ordinal);
+                //builtin prefabs without a backing asset have no hash, their id is just "Type:Name"
+                if (j < i) return new PrefabID(s[..i], s[(i + 1)..]);
                 return new PrefabID(s[..i], s[(i + 1)..j], Colossal.Hash128.Parse(s[(j + 2)..^1]));
             }
             catch
