@@ -75,7 +75,7 @@ namespace MapTextureReplacer.Systems
 
             foreach (PrefabBase prefab in prefabs)
             {
-                if (prefab is TerrainRenderSettingsPrefab settings && settings.isBuiltin) vanilla.Add(settings);
+                if (prefab is TerrainRenderSettingsPrefab settings && AssetDatabase.global.resources.prefabsMap.TryGetGuid(settings, out _)) vanilla.Add(settings);
             }
 
             foreach (TerrainRenderSettingsPrefab settings in vanilla.OrderBy(p => p.name == "DefaultTerrainRenderSettings"))
