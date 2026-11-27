@@ -6,7 +6,7 @@ import { TextureSelectData$, OpenImage, ResetTexture } from '../bindings';
 
 interface TextureSelectProps {
     index: number;  // stable slot index into textureSelectData (0..13)
-    label: string;  // "Grass Diffuse" / "Extra 1 Normal" etc.
+    label: string;  // "Grass Diffuse" / "Dry Paint Normal" etc.
     packOptions: DropdownOption[];
 }
 

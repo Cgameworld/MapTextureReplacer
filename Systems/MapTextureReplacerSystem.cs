@@ -695,7 +695,7 @@ namespace MapTextureReplacer.Systems
                         : null,
                     options = lowestField.FieldType.IsEnum
                         ? Enum.GetValues(lowestField.FieldType).Cast<object>()
-                            .Select(v => new { value = Convert.ToInt32(v), label = Regex.Replace(v.ToString(), "(?<=[A-Za-z])(?=[0-9])", " ") })
+                            .Select(v => new { value = Convert.ToInt32(v), label = RenameExtras(v.ToString()) })
                             .ToArray()
                         : null,
                 });
@@ -1131,8 +1131,14 @@ namespace MapTextureReplacer.Systems
             else if (p.Length > 1)
                 name = Regex.Replace(p[p.Length - 2], "^Terrain|Tiling$|LodBlend$", "") + " " + name;
 
-            return Regex.Replace(name, "(?<=[a-z0-9])(?=[A-Z])", " ").Trim();
+            return RenameExtras(Regex.Replace(name, "(?<=[a-z0-9])(?=[A-Z])", " ").Trim());
         }
+
+        //display names for the Extra1-4 paint materials
+        private static readonly string[] ExtraDisplayNames = { "Dry Paint", "Lush Paint", "Dirt Paint", "Sand Paint" };
+
+        private static string RenameExtras(string label) =>
+            Regex.Replace(label, "Extra ?([1-4])", m => ExtraDisplayNames[int.Parse(m.Groups[1].Value) - 1]);
 
         private static string TryReadPackName(string jsonPath)
         {

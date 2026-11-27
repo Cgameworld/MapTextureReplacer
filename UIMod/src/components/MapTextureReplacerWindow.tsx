@@ -172,11 +172,11 @@ const MapTextureReplacerWindow: React.FC = () => {
         {
             id: 'TEXTURE_PAINT', label: 'Texture Paint', width: 139, content: (
                 <>
-                    {[1, 2, 3, 4].map(n => (
-                        <React.Fragment key={n}>
-                            <TextureSelect index={4 + n * 2} label={`Extra ${n} Diffuse`} packOptions={packOptions} />
-                            <TextureSelect index={5 + n * 2} label={`Extra ${n} Normal`} packOptions={packOptions} />
-                            <TilingSliderList group="extra" extra={n} />
+                    {['Dry Paint', 'Lush Paint', 'Dirt Paint', 'Sand Paint'].map((name, i) => (
+                        <React.Fragment key={name}>
+                            <TextureSelect index={6 + i * 2} label={`${name} Diffuse`} packOptions={packOptions} />
+                            <TextureSelect index={7 + i * 2} label={`${name} Normal`} packOptions={packOptions} />
+                            <TilingSliderList group="extra" extra={i + 1} />
                         </React.Fragment>
                     ))}
                     <ResetTilingButton group="extra" label="Texture Paint" />
