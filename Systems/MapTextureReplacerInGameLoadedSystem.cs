@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -58,7 +59,7 @@ namespace MapTextureReplacer.Systems
             if (prefab is TerrainRenderSettingsPrefab settings) AddTerrainPack(settings, source);
         }
 
-        //vanilla biome prefabs are only reachable through the prefab system's internal list; stock (new map default) goes first
+        //vanilla biome prefabs are only reachable through the prefab system's internal list; stock (new map default) goes first, base theme always last
         private void AddVanillaPrefabs()
         {
             FieldInfo prefabsField = typeof(PrefabSystem).GetField("m_Prefabs", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -68,12 +69,18 @@ namespace MapTextureReplacer.Systems
                 return;
             }
 
+            List<TerrainRenderSettingsPrefab> vanilla = new List<TerrainRenderSettingsPrefab>();
             TerrainRenderSettingsPrefab stock = StockTerrainPrefab();
-            if (stock != null) AddTerrainPack(stock, "vanilla");
+            if (stock != null) vanilla.Add(stock);
 
             foreach (PrefabBase prefab in prefabs)
             {
-                if (prefab is TerrainRenderSettingsPrefab settings && settings.isBuiltin) AddTerrainPack(settings, "vanilla");
+                if (prefab is TerrainRenderSettingsPrefab settings && settings.isBuiltin) vanilla.Add(settings);
+            }
+
+            foreach (TerrainRenderSettingsPrefab settings in vanilla.OrderBy(p => p.name == "DefaultTerrainRenderSettings"))
+            {
+                AddTerrainPack(settings, "vanilla");
             }
         }
 
