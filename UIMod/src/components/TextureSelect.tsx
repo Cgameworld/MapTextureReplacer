@@ -60,7 +60,7 @@ const TextureSelect: React.FC<TextureSelectProps> = ({ index, label, packOptions
             <div style={{ width: '45%' }}>
                 <Dropdown options={options} selected={selected} onSelectionChanged={onSelectionChanged} dropdownTextChar={11} />
             </div>
-            <button className="button_WWa button_SH8" onClick={() => { ResetTexture(index); engine.trigger('audio.playSound', 'select-item', 1); }}>
+            <button className="button_WWa button_SH8" style={{ flex: '0 0 auto' }} onClick={() => { ResetTexture(index); engine.trigger('audio.playSound', 'select-item', 1); }}>
                 Reset
             </button>
         </div>
