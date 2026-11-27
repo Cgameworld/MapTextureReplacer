@@ -8,12 +8,24 @@ import DraggablePanel from './DraggablePanel';
 import Dropdown, { DropdownOption } from './Dropdown';
 import Slider from './Slider';
 import TextureSelect from './TextureSelect';
+import ToggleButton from './ToggleButton';
 import {
     WindowOpen$, SetWindowOpen,
-    DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$,
+    DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
     ChangePack, SetActivePackDropdown, ResetTextureSelectData, OpenTextureZip,
-    ChangeFloatField, ResetTiling,
+    ChangeFloatField, ResetTiling, SetRoadsideVisual,
 } from '../bindings';
+
+// mirrors the vanilla Gameplay > Roadside Visuals option
+const RoadsideVisualToggle: React.FC = () => {
+    const enabled = useValue(RoadsideVisual$);
+    return (
+        <div className="field_MBO" style={{ minHeight: '52.5rem' }}>
+            <div className="label_DGc label_ZLb">Roadside Visuals</div>
+            <ToggleButton active={enabled} onClick={() => SetRoadsideVisual(!enabled)} />
+        </div>
+    );
+};
 
 interface FloatEntry {
     name: string;
@@ -184,10 +196,15 @@ const MapTextureReplacerWindow: React.FC = () => {
             )
         },
         {
-            id: 'ROAD_EDGE', label: 'Road Edge', width: 120, content: <TilingSliders group="roadedge" resetLabel="Road Edge" />
+            id: 'ROADSIDE', label: 'Roadside', width: 110, content: (
+                <>
+                    <RoadsideVisualToggle />
+                    <TilingSliders group="roadside" resetLabel="Roadside" />
+                </>
+            )
         },
         {
-            id: 'COMMON', label: 'Common', width: 100, content: <TilingSliders group="common" resetLabel="Common" />
+            id: 'COMMON', label: 'Common', width: 110, content: <TilingSliders group="common" resetLabel="Common" />
         },
     ];
 

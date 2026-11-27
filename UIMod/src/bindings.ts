@@ -12,6 +12,7 @@ export const TextureSelectData$ = bindValue<string>(GROUP, "get_texture_select_d
 export const TextureFloats$ = bindValue<string>(GROUP, "get_texture_floats", "[]");
 export const ActivePackDropdown$ = bindValue<string>(GROUP, "get_active_pack_dropdown", "none");
 export const TexturePack$ = bindValue<string>(GROUP, "texture_pack", "");
+export const RoadsideVisual$ = bindValue<boolean>(GROUP, "roadside_visual", true);
 
 // --- triggers (UI -> C#) ---
 export const ChangePack = (value: string) => trigger(GROUP, "change_pack", value);
@@ -22,3 +23,4 @@ export const OpenImage = (index: number, path: string) => trigger(GROUP, "open_i
 export const ResetTexture = (index: number) => trigger(GROUP, "reset_texture", index);
 export const ChangeFloatField = (name: string, value: number) => trigger(GROUP, "change_float_field", name, value);
 export const ResetTiling = (group: string) => trigger(GROUP, "reset_tiling", group);
+export const SetRoadsideVisual = (enabled: boolean) => trigger(GROUP, "set_roadside_visual", enabled);

@@ -623,7 +623,7 @@ namespace MapTextureReplacer.Systems
         private static readonly (string token, string group)[] FieldGroupRules = new (string, string)[]
         {
             ("Extra", "extra"),
-            ("Roadside", "roadedge"),
+            ("Roadside", "roadside"),
             ("Grass", "grass"),
             ("Dirt", "dirt"),
             ("Rock", "rock"),

@@ -15,7 +15,7 @@ The mod is intended to be used with map texture packs. To find texture packs tha
 
 Features include:
 * Dropdowns to easily change packs or individual textures on any map or savegame
-* Settings sorted into tabs by texture type for grass, dirt, rock, texture paint, road edge, and common settings
+* Settings sorted into tabs by texture type for grass, dirt, rock, texture paint, roadside, and common settings
 * Persistent settings between game loads
 * Replacement of individual textures with any jpg/png from your computer
 

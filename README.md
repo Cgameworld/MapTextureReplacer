@@ -3,7 +3,7 @@ This mod allows you to easily replace grass, dirt and cliff map textures ingame.
 
 Features include:
 - Dropdowns to easily change packs or individual textures on any map or savegame
-- Settings sorted into tabs by texture type for grass, dirt, rock, texture paint, road edge, and common settings
+- Settings sorted into tabs by texture type for grass, dirt, rock, texture paint, roadside, and common settings
 - Persistent settings between game loads
 - Replacement of individual textures with any jpg/png from your computer
 

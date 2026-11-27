@@ -1,4 +1,6 @@
+using Colossal.IO.AssetDatabase;
 using Colossal.UI.Binding;
+using Game.Settings;
 using Game.UI;
 
 namespace MapTextureReplacer.Systems
@@ -55,6 +57,10 @@ namespace MapTextureReplacer.Systems
             this.AddBinding(new TriggerBinding<string, float>("map_texture", "change_float_field", this.systemManaged.ChangeFloatField));
             this.AddBinding(new TriggerBinding<string>("map_texture", "reset_tiling", this.systemManaged.ResetTextureFloats));
 
+            //polled so changes made in the vanilla options menu show up too
+            this.AddUpdateBinding(new GetterValueBinding<bool>("map_texture", "roadside_visual", () => SharedSettings.instance?.gameplay?.roadsideVisual ?? true));
+            this.AddBinding(new TriggerBinding<bool>("map_texture", "set_roadside_visual", SetRoadsideVisual));
+
             m_WindowOpen = new ValueBinding<bool>("map_texture", "window_open", false);
             this.AddBinding(m_WindowOpen);
             this.AddBinding(new TriggerBinding<bool>("map_texture", "window_open", SetWindowOpen));
@@ -67,6 +73,17 @@ namespace MapTextureReplacer.Systems
                 systemManaged.PrepareTextureFloatSliders();
             }
             m_WindowOpen.Update(open);
+        }
+
+        public void SetRoadsideVisual(bool enabled)
+        {
+            GameplaySettings gameplay = SharedSettings.instance?.gameplay;
+            if (gameplay != null)
+            {
+                gameplay.roadsideVisual = enabled;
+                gameplay.Apply();
+                AssetDatabase.global.SaveSettings();
+            }
         }
     }
 }
