@@ -9,6 +9,7 @@ import Dropdown, { DropdownOption } from './Dropdown';
 import Slider from './Slider';
 import TextureSelect from './TextureSelect';
 import ToggleButton from './ToggleButton';
+import ClearTexturePaintButton from './ClearTexturePaintButton';
 import {
     WindowOpen$, SetWindowOpen,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
@@ -199,6 +200,7 @@ const MapTextureReplacerWindow: React.FC = () => {
                         </React.Fragment>
                     ))}
                     <ResetTilingButton group="extra" label="Texture Paint" resetTextures />
+                    <ClearTexturePaintButton />
                 </>
             )
         },

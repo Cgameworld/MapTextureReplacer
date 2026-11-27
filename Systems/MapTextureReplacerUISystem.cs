@@ -53,6 +53,7 @@ namespace MapTextureReplacer.Systems
             this.AddBinding(new TriggerBinding<int, string>("map_texture", "open_image", this.systemManaged.OpenImage));
             this.AddBinding(new TriggerBinding<int>("map_texture", "reset_texture", this.systemManaged.ResetTexture));
             this.AddBinding(new TriggerBinding<string>("map_texture", "reset_group_textures", this.systemManaged.ResetGroupTextures));
+            this.AddBinding(new TriggerBinding("map_texture", "clear_texture_paint", this.systemManaged.ClearTexturePaint));
 
             this.AddUpdateBinding(new GetterValueBinding<string>("map_texture", "get_texture_floats", () => systemManaged.textureFloatsJsonString));
             this.AddBinding(new TriggerBinding<string, float>("map_texture", "change_float_field", this.systemManaged.ChangeFloatField));

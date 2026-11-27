@@ -561,6 +561,18 @@ namespace MapTextureReplacer.Systems
             if (HasActiveTerrain()) m_terrainMaterialSystem.ApplyRenderSettings();
         }
 
+        //released user splatmaps are the vanilla "no paint" state and serialize as empty
+        public void ClearTexturePaint()
+        {
+            if (HasActiveTerrain())
+            {
+                if (m_terrainMaterialSystem.UserSplatmap is RenderTexture playable) playable.Release();
+                if (m_terrainMaterialSystem.UserSplatmapWorld is RenderTexture world) world.Release();
+                m_terrainMaterialSystem.ForceUpdateWholeSplatmap();
+                Mod.log.Info("Cleared texture paint");
+            }
+        }
+
         public void ResetTextureSelectData()
         {
             textureSelectData = DefaultSelectData();

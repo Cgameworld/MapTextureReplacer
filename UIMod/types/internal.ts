@@ -1,6 +1,6 @@
 //from Traffic mod
 
-import { ReactElement, PropsWithChildren, ReactNode } from "react";
+import { ReactElement, PropsWithChildren, ReactNode, Context } from "react";
 import { TooltipProps } from "cs2/ui";
 import { getModule } from "cs2/modding";
 
@@ -25,6 +25,16 @@ interface TabProps {
     onSelect: (id: unknown) => void;
 }
 
+interface DialogStackValue {
+    showDialog: (dialog: ReactElement) => void;
+    closeAll: () => void;
+}
+
+interface DialogClasses {
+    dialog: string;
+    paragraphs: string;
+}
+
 export class VanillaComponentsResolver {
     public static get instance() {
         return this._instance
@@ -42,10 +52,20 @@ export class VanillaComponentsResolver {
         return this._tab ??= getModule("game-ui/common/tabs/tabs.tsx", "Tab");
     }
 
+    public get DialogStack(): Context<DialogStackValue> {
+        return this._dialogStack ??= getModule("game-ui/common/panel/dialog/dialog.tsx", "DialogStack");
+    }
+
+    public get DialogClasses(): DialogClasses {
+        return this._dialogClasses ??= getModule("game-ui/common/panel/dialog/dialog.module.scss", "classes");
+    }
+
     private static _instance: VanillaComponentsResolver = new VanillaComponentsResolver();
     private readonly _descriptionTooltip: (props: PropsWithChildren<DescriptionTooltipProps>) => ReactElement;
     private _tabBar?: (props: TabBarProps) => ReactElement;
     private _tab?: (props: TabProps) => ReactElement;
+    private _dialogStack?: Context<DialogStackValue>;
+    private _dialogClasses?: DialogClasses;
 
     private constructor() {
         this._descriptionTooltip = getModule("game-ui/common/tooltip/description-tooltip/description-tooltip.tsx", "DescriptionTooltip");
