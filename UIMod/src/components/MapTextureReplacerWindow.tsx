@@ -39,15 +39,21 @@ interface FloatEntry {
     options?: { value: number; label: string }[] | null;  // set for enum fields (e.g. roadside material), rendered as a dropdown
 }
 
+// label/column layout copied from Slider so the dropdown's left edge lines up with the slider tracks
 const FloatDropdown: React.FC<{ entry: FloatEntry }> = ({ entry }) => (
     <div className="field_MBO" style={{ minHeight: '52.5rem' }}>
-        <div className="label_DGc label_ZLb">{entry.label}</div>
-        <div style={{ width: '67%' }}>
-            <Dropdown
-                options={(entry.options ?? []).map(o => ({ value: String(o.value), label: o.label }))}
-                selected={String(entry.value)}
-                onSelectionChanged={(v) => ChangeFloatField(entry.name, Number(v))}
-            />
+        <div className="row_d2o">
+            <div className="label_ZLb label_test2" style={{ width: '140rem', marginRight: '12rem', display: 'flex', alignItems: 'center', overflow: 'visible' }}>
+                {entry.label}
+            </div>
+            <div style={{ flexGrow: 1, flexShrink: 1, width: '55%', position: 'relative', left: '20rem' }}>
+                <Dropdown
+                    options={(entry.options ?? []).map(o => ({ value: String(o.value), label: o.label }))}
+                    selected={String(entry.value)}
+                    onSelectionChanged={(v) => ChangeFloatField(entry.name, Number(v))}
+                    style={{ backgroundColor: 'rgba(0, 0, 0, 0.15)' }}
+                />
+            </div>
         </div>
     </div>
 );
