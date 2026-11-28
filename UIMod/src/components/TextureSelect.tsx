@@ -1,16 +1,21 @@
 import React, { useMemo } from 'react';
 import { useValue } from 'cs2/api';
-import engine from 'cohtml/cohtml';
+import { Button } from 'cs2/ui';
+import { VanillaComponentsResolver } from '../../types/internal';
 import Dropdown, { DropdownOption } from './Dropdown';
+import { isNormalSlot } from './TextureAdjustmentPanel';
 import { TextureSelectData$, OpenImage, ResetTexture } from '../bindings';
 
 interface TextureSelectProps {
     index: number;  // stable slot index into textureSelectData (0..13)
     label: string;  // "Grass Diffuse" / "Dry Paint Normal" etc.
     packOptions: DropdownOption[];
+    adjustingIndex: number | null;  // slot whose adjustment panel is open
+    onAdjust: (index: number) => void;
 }
 
-const TextureSelect: React.FC<TextureSelectProps> = ({ index, label, packOptions }) => {
+const TextureSelect: React.FC<TextureSelectProps> = ({ index, label, packOptions, adjustingIndex, onAdjust }) => {
+    const { DescriptionTooltip } = VanillaComponentsResolver.instance;
     const raw = useValue(TextureSelectData$);
 
     const entry = useMemo<{ Key: string; Value: string }>(() => {
@@ -60,9 +65,16 @@ const TextureSelect: React.FC<TextureSelectProps> = ({ index, label, packOptions
             <div style={{ width: '45%' }}>
                 <Dropdown options={options} selected={selected} onSelectionChanged={onSelectionChanged} dropdownTextChar={11} />
             </div>
-            <button className="button_WWa button_SH8" style={{ flex: '0 0 auto' }} onClick={() => { ResetTexture(index); engine.trigger('audio.playSound', 'select-item', 1); }}>
-                Reset
-            </button>
+            <DescriptionTooltip title="Adjust Texture" description={isNormalSlot(index) ? 'Normal strength and rotation' : 'Brightness, contrast, saturation and tint'}>
+                <Button
+                    variant="icon"
+                    src="Media/Game/Icons/NewUI/Palette_Button.svg"
+                    tinted
+                    selected={adjustingIndex === index}
+                    style={{ flex: '0 0 auto', width: '36rem', height: '36rem' }}
+                    onSelect={() => onAdjust(index)}
+                />
+            </DescriptionTooltip>
         </div>
     );
 };

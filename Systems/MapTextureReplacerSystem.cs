@@ -120,6 +120,8 @@ namespace MapTextureReplacer.Systems
                 PadSelectData();
             }
 
+            LoadAdjustments();
+
             Dictionary<string, string> texturePackFolderSources = new Dictionary<string, string>();
 
             string[] modsFolders =
@@ -292,6 +294,7 @@ namespace MapTextureReplacer.Systems
             m_overrides[shaderProperty] = (tex, legacy);
             Shader.SetGlobalTexture(Shader.PropertyToID(shaderProperty), tex);
             RefreshGroupLegacy(MaterialGroup(shaderProperty));
+            RefreshAdjustedTexture(shaderProperty);
         }
 
         public void ClearAllOverrides() => m_overrides.Clear();
@@ -1162,6 +1165,9 @@ namespace MapTextureReplacer.Systems
         {
             ResetTextureSelectData();
             ClearAllOverrides();
+            m_adjustments.Clear();
+            SetAdjustmentsJson();
+            ReleaseAllAdjustedTextures();
             if (HasActiveTerrain())
             {
                 RestoreTilingDefaults();
@@ -1171,6 +1177,8 @@ namespace MapTextureReplacer.Systems
 
         public void OnExitToMenu()
         {
+            m_adjustmentsEnabled = false;
+            ReleaseAllAdjustedTextures();
             ClearAllOverrides();
             if (HasActiveTerrain())
             {

@@ -86,6 +86,11 @@ namespace MapTextureReplacer.Systems
             this.AddBinding(new TriggerBinding<string, float>("map_texture", "change_float_field", this.systemManaged.ChangeFloatField));
             this.AddBinding(new TriggerBinding<string>("map_texture", "reset_tiling", this.systemManaged.ResetTextureFloats));
 
+            this.AddUpdateBinding(new GetterValueBinding<string>("map_texture", "get_texture_adjustments", () => systemManaged.textureAdjustmentsJsonString));
+            this.AddBinding(new TriggerBinding<int, string, float>("map_texture", "set_texture_adjustment", this.systemManaged.SetTextureAdjustment));
+            this.AddBinding(new TriggerBinding<int, float, float, float>("map_texture", "set_texture_tint", this.systemManaged.SetTextureTint));
+            this.AddBinding(new TriggerBinding<int>("map_texture", "reset_texture_adjustment", this.systemManaged.ResetTextureAdjustment));
+
             //polled so changes made in the vanilla options menu show up too
             this.AddUpdateBinding(new GetterValueBinding<bool>("map_texture", "roadside_visual", () => SharedSettings.instance?.gameplay?.roadsideVisual ?? true));
             this.AddBinding(new TriggerBinding<bool>("map_texture", "set_roadside_visual", SetRoadsideVisual));

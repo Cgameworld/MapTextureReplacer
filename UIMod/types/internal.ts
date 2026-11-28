@@ -59,6 +59,21 @@ interface DialogButtonClasses {
     blue: string;
 }
 
+export interface RgbaColor {
+    r: number;
+    g: number;
+    b: number;
+    a: number;
+}
+
+interface ColorCustomizeFieldProps {
+    value: RgbaColor;
+    onChange: (color: RgbaColor) => void;
+    className?: string;
+    onOpenPicker?: () => void;
+    onClosePicker?: () => void;
+}
+
 export class VanillaComponentsResolver {
     public static get instance() {
         return this._instance
@@ -104,7 +119,13 @@ export class VanillaComponentsResolver {
         return this._infoSectionFoldout ??= getModule("game-ui/game/components/selected-info-panel/shared-components/info-section/info-section-foldout.tsx", "InfoSectionFoldout");
     }
 
+    // swatch + hue wheel picker used by the selected info panel's visual customization tab
+    public get ColorCustomizeField(): (props: ColorCustomizeFieldProps) => ReactElement {
+        return this._colorCustomizeField ??= getModule("game-ui/common/input/color-picker/color-field/color-field.tsx", "ColorCustomizeField");
+    }
+
     private static _instance: VanillaComponentsResolver = new VanillaComponentsResolver();
+    private _colorCustomizeField?: (props: ColorCustomizeFieldProps) => ReactElement;
     private _infoSectionFoldout?: (props: PropsWithChildren<InfoSectionFoldoutProps>) => ReactElement;
     private readonly _descriptionTooltip: (props: PropsWithChildren<DescriptionTooltipProps>) => ReactElement;
     private _tabBar?: (props: TabBarProps) => ReactElement;

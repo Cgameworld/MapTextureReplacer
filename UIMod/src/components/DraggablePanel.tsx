@@ -1,17 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import engine from 'cohtml/cohtml';
 
-interface DraggablePanelProps {
+interface PanelFrameProps {
     title: string;
     onClose: () => void;
     style?: React.CSSProperties;
+    onHeaderMouseDown?: (e: React.MouseEvent) => void;
     children?: React.ReactNode;
 }
 
-const defaultStyle: React.CSSProperties = {
-    position: 'absolute',
-    width: '400rem',
-};
+interface DraggablePanelProps extends Omit<PanelFrameProps, 'onHeaderMouseDown'> {
+    attachment?: React.ReactNode;  // rendered flush against the right edge and dragged along with the panel
+}
 
 const CloseButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     <button className="button_bvQ button_bvQ close-button_wKK" onClick={onClick}>
@@ -19,7 +19,29 @@ const CloseButton: React.FC<{ onClick: () => void }> = ({ onClick }) => (
     </button>
 );
 
-const DraggablePanel: React.FC<DraggablePanelProps> = ({ title, onClose, style, children }) => {
+export const PanelFrame: React.FC<PanelFrameProps> = ({ title, onClose, style, onHeaderMouseDown, children }) => {
+    const handleClose = () => {
+        engine.trigger('audio.playSound', 'select-item', 1);
+        onClose();
+    };
+
+    return (
+        <div className="panel_YqS" style={{ width: '400rem', ...style }}>
+            <div className="header_H_U header_Bpo child-opacity-transition_nkS" onMouseDown={onHeaderMouseDown}>
+                <div className="title-bar_PF4">
+                    <div className="icon-space_h_f"></div>
+                    <div className="title_SVH title_zQN">{title}</div>
+                    <CloseButton onClick={handleClose} />
+                </div>
+            </div>
+            <div className="content_XD5 content_AD7 child-opacity-transition_nkS">
+                {children}
+            </div>
+        </div>
+    );
+};
+
+const DraggablePanel: React.FC<DraggablePanelProps> = ({ title, onClose, style, attachment, children }) => {
     const [position, setPosition] = useState({ top: 60, left: 10 });
     const [dragging, setDragging] = useState(false);
     const relRef = useRef({ x: 0, y: 0 }); // cursor offset within the panel
@@ -56,30 +78,12 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({ title, onClose, style, 
         };
     }, [dragging]);
 
-    const handleClose = () => {
-        engine.trigger('audio.playSound', 'select-item', 1);
-        onClose();
-    };
-
-    const draggableStyle: React.CSSProperties = {
-        ...defaultStyle,
-        top: position.top + 'rem',
-        left: position.left + 'rem',
-        ...style,
-    };
-
     return (
-        <div className="panel_YqS" style={draggableStyle}>
-            <div className="header_H_U header_Bpo child-opacity-transition_nkS" onMouseDown={onMouseDown}>
-                <div className="title-bar_PF4">
-                    <div className="icon-space_h_f"></div>
-                    <div className="title_SVH title_zQN">{title}</div>
-                    <CloseButton onClick={handleClose} />
-                </div>
-            </div>
-            <div className="content_XD5 content_AD7 child-opacity-transition_nkS">
+        <div style={{ position: 'absolute', top: position.top + 'rem', left: position.left + 'rem', display: 'flex', flexDirection: 'row', alignItems: 'flex-start' }}>
+            <PanelFrame title={title} onClose={onClose} style={style} onHeaderMouseDown={onMouseDown}>
                 {children}
-            </div>
+            </PanelFrame>
+            {attachment}
         </div>
     );
 };

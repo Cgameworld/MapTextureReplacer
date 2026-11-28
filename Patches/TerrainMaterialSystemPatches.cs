@@ -14,7 +14,7 @@ namespace MapTextureReplacer.Patches
         {
             World.DefaultGameObjectInjectionWorld?
                 .GetExistingSystemManaged<MapTextureReplacerSystem>()?
-                .ApplyAllOverrides();
+                .OnRenderSettingsApplied();
         }
     }
 }

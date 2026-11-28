@@ -11,6 +11,7 @@ import TextureSelect from './TextureSelect';
 import ToggleButton from './ToggleButton';
 import ClearTexturePaintButton from './ClearTexturePaintButton';
 import PaintBrushFoldouts from './PaintBrushFoldouts';
+import TextureAdjustmentPanel from './TextureAdjustmentPanel';
 import {
     WindowOpen$, SetWindowOpen, ActiveTab$, SetActiveTab,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
@@ -106,7 +107,16 @@ const MapTextureReplacerWindow: React.FC = () => {
 
     const [selectedPack, setSelectedPack] = useState<string>(persistedPack);
     const [zipOptions, setZipOptions] = useState<DropdownOption[]>([]);
+    const [adjustingIndex, setAdjustingIndex] = useState<number | null>(null);
     const lastTexturePackRef = useRef<string>(texturePack); // baseline so we ignore the value present at mount
+
+    // the adjustment panel belongs to a row on the current tab
+    useEffect(() => { setAdjustingIndex(null); }, [activeTab]);
+
+    const toggleAdjust = (index: number) => setAdjustingIndex(current => current === index ? null : index);
+    const textureSelect = (index: number, label: string) => (
+        <TextureSelect index={index} label={label} packOptions={packOptions} adjustingIndex={adjustingIndex} onAdjust={toggleAdjust} />
+    );
 
     // mirror the persisted (C#) base-pack selection
     useEffect(() => { setSelectedPack(persistedPack); }, [persistedPack]);
@@ -166,8 +176,8 @@ const MapTextureReplacerWindow: React.FC = () => {
         {
             id: 'GRASS', label: 'Grass', width: 84, content: (
                 <>
-                    <TextureSelect index={0} label="Grass Diffuse" packOptions={packOptions} />
-                    <TextureSelect index={1} label="Grass Normal" packOptions={packOptions} />
+                    {textureSelect(0, "Grass Diffuse")}
+                    {textureSelect(1, "Grass Normal")}
                     <TilingSliders group="grass" resetLabel="Grass" />
                 </>
             )
@@ -175,8 +185,8 @@ const MapTextureReplacerWindow: React.FC = () => {
         {
             id: 'DIRT', label: 'Dirt', width: 80, content: (
                 <>
-                    <TextureSelect index={2} label="Dirt Diffuse" packOptions={packOptions} />
-                    <TextureSelect index={3} label="Dirt Normal" packOptions={packOptions} />
+                    {textureSelect(2, "Dirt Diffuse")}
+                    {textureSelect(3, "Dirt Normal")}
                     <TilingSliders group="dirt" resetLabel="Dirt" />
                 </>
             )
@@ -184,8 +194,8 @@ const MapTextureReplacerWindow: React.FC = () => {
         {
             id: 'ROCK', label: 'Rock', width: 82, content: (
                 <>
-                    <TextureSelect index={4} label="Rock Diffuse" packOptions={packOptions} />
-                    <TextureSelect index={5} label="Rock Normal" packOptions={packOptions} />
+                    {textureSelect(4, "Rock Diffuse")}
+                    {textureSelect(5, "Rock Normal")}
                     <TilingSliders group="rock" resetLabel="Rock" />
                 </>
             )
@@ -196,8 +206,8 @@ const MapTextureReplacerWindow: React.FC = () => {
                     <ClearTexturePaintButton />
                     <PaintBrushFoldouts brushFields={(i) => (
                         <>
-                            <TextureSelect index={6 + i * 2} label="Diffuse" packOptions={packOptions} />
-                            <TextureSelect index={7 + i * 2} label="Normal" packOptions={packOptions} />
+                            {textureSelect(6 + i * 2, "Diffuse")}
+                            {textureSelect(7 + i * 2, "Normal")}
                             <TilingSliderList group="extra" extra={i + 1} />
                         </>
                     )} />
@@ -223,7 +233,12 @@ const MapTextureReplacerWindow: React.FC = () => {
     const active = TABS.find(t => t.id === activeTab) ?? TABS[0];
 
     return (
-        <DraggablePanel title="Map Texture Replacer" onClose={() => SetWindowOpen(false)} style={{ width: '450rem' }}>
+        <DraggablePanel
+            title="Map Texture Replacer"
+            onClose={() => SetWindowOpen(false)}
+            style={{ width: '450rem' }}
+            attachment={adjustingIndex !== null ? <TextureAdjustmentPanel index={adjustingIndex} onClose={() => setAdjustingIndex(null)} /> : null}
+        >
             <div style={{ padding: '8rem' }}>
                 <div className="field_MBO" style={{ minHeight: '52.5rem', marginTop: '4rem' }}>
                     <div className="label_DGc label_ZLb">Base Pack</div>

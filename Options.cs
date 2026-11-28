@@ -91,6 +91,7 @@ namespace MapTextureReplacer
                 MakeSureSave = new System.Random().Next();
                 ActiveDropdown = "none";
                 TilingFloatData = "";
+                TextureAdjustmentData = "";
                 CurrentTilingVector = Vector4.zero;
 
                 m_MapTextureReplacerSystem = World.DefaultGameObjectInjectionWorld?.GetOrCreateSystemManaged<MapTextureReplacerSystem>();
@@ -106,6 +107,10 @@ namespace MapTextureReplacer
 
         [SettingsUIHidden]
         public string TilingFloatData { get; set; }
+
+        //older .coc files have no entry, it stays null which means no adjustments
+        [SettingsUIHidden]
+        public string TextureAdjustmentData { get; set; }
 
         //migration-only: absorbs the old Vector4 tiling from pre-1.6.0 saves so it can be converted
         //to TilingFloatData once on load, then zeroed and never written again

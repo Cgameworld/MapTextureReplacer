@@ -9,10 +9,11 @@ interface SliderProps {
     value: number;
     step?: number;
     alert?: string | null;  // when set, shows a yellow warning triangle with this text in a tooltip
+    labelAccessory?: React.ReactNode;  // extra control after the title (e.g. a color swatch)
     onChange: (value: number) => void;
 }
 
-const Slider: React.FC<SliderProps> = ({ title, min, max, value, step = 0.01, alert, onChange }) => {
+const Slider: React.FC<SliderProps> = ({ title, min, max, value, step = 0.01, alert, labelAccessory, onChange }) => {
     const { DescriptionTooltip } = VanillaComponentsResolver.instance;
     // snap to the step and clean up floating-point drift (e.g. 1.2000000000000002 -> 1.2)
     const snap = (v: number) => Math.round(Math.round(v / step) * step * 1e6) / 1e6;
@@ -77,6 +78,7 @@ const Slider: React.FC<SliderProps> = ({ title, min, max, value, step = 0.01, al
                             <div className="tinted-icon_iKo" style={{ maskImage: 'url(Media/Glyphs/Warning.svg)', backgroundColor: 'var(--warningColor)', width: '16rem', height: '16rem', flexShrink: 0, marginLeft: '4rem' }} />
                         </DescriptionTooltip>
                     ) : null}
+                    {labelAccessory}
                 </div>
                 <div style={{ flexGrow: 1, flexShrink: 1, display: 'flex', flexDirection: 'row', width: '55%', position: 'relative', left: '20rem', top: '5rem' }}>
                     <div className="slider-container_Q_K" style={{ height: '10rem' }}>

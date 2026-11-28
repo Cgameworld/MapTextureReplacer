@@ -133,6 +133,9 @@ namespace MapTextureReplacer.Systems
                 }
             }
 
+            //after the saved textures so each adjusted slot builds once from its final source
+            m_mapTextureReplacerSystem.EnableAdjustments();
+
             yield break;
         }
         protected override void OnUpdate()
