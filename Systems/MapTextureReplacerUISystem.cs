@@ -20,6 +20,9 @@ namespace MapTextureReplacer.Systems
         private PrefabSystem m_PrefabSystem;
         private EntityQuery m_TerraformingQuery;
         private string m_PaintBrushIcons = "";
+        private const float MapCoveragePollSeconds = 2f;
+        private float m_NextMapCoveragePoll;
+        private bool m_MapCoveragePending;
 
         protected override void OnCreate()
         {
@@ -112,9 +115,25 @@ namespace MapTextureReplacer.Systems
             if (tab == "TEXTURE_PAINT") RefreshMapCoverage();
         }
 
+        //re-measure while the Texture Paint tab is visible so painting updates the percentage live
+        protected override void OnUpdate()
+        {
+            base.OnUpdate();
+            if (m_WindowOpen.value && m_ActiveTab.value == "TEXTURE_PAINT" && !m_MapCoveragePending && UnityEngine.Time.realtimeSinceStartup >= m_NextMapCoveragePoll)
+            {
+                RefreshMapCoverage();
+            }
+        }
+
         private void RefreshMapCoverage()
         {
-            systemManaged.MeasurePaintCoverage(percent => m_MapCoverage.Update(percent));
+            m_MapCoveragePending = true;
+            m_NextMapCoveragePoll = UnityEngine.Time.realtimeSinceStartup + MapCoveragePollSeconds;
+            systemManaged.MeasurePaintCoverage(percent =>
+            {
+                m_MapCoveragePending = false;
+                m_MapCoverage.Update(percent);
+            }, () => m_MapCoveragePending = false);
         }
 
         public void ClearTexturePaint()

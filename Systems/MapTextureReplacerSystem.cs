@@ -576,7 +576,7 @@ namespace MapTextureReplacer.Systems
         }
 
         //read-only GPU readback of the playable area paint, an unpainted (released) splatmap reports 0
-        public void MeasurePaintCoverage(Action<float> onMeasured)
+        public void MeasurePaintCoverage(Action<float> onMeasured, Action onFailed = null)
         {
             if (HasActiveTerrain())
             {
@@ -584,7 +584,11 @@ namespace MapTextureReplacer.Systems
                 {
                     AsyncGPUReadback.Request(splatmap, 0, request =>
                     {
-                        if (request.hasError) Mod.log.Info("Paint coverage readback failed");
+                        if (request.hasError)
+                        {
+                            Mod.log.Info("Paint coverage readback failed");
+                            onFailed?.Invoke();
+                        }
                         else onMeasured(PaintCoveragePercent(request));
                     });
                 }
@@ -592,6 +596,10 @@ namespace MapTextureReplacer.Systems
                 {
                     onMeasured(0f);
                 }
+            }
+            else
+            {
+                onFailed?.Invoke();
             }
         }
 
@@ -611,9 +619,7 @@ namespace MapTextureReplacer.Systems
                     }
                 }
             }
-            float percent = 100f * painted / (request.width * request.height);
-            Mod.log.Info($"Paint coverage {percent:0.###}%");
-            return percent;
+            return 100f * painted / (request.width * request.height);
         }
 
         public void ResetTextureSelectData()
