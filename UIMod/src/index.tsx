@@ -5,6 +5,7 @@ import { VanillaComponentsResolver } from '../types/internal';
 import engine from "cohtml/cohtml";
 import CreatorToolsWindow from './components/CreatorToolsWindow';
 import MapTextureReplacerWindow from './components/MapTextureReplacerWindow';
+import PaintCoveragePopup from './components/PaintCoveragePopup';
 import { WindowOpen$, SetWindowOpen } from './bindings';
 
 const inUniversalModMenu = bindValue<boolean>("map_texture", "in_univeral_mod_menu");
@@ -31,6 +32,7 @@ const register: ModRegistrar = (moduleRegistry) => {
     moduleRegistry.append(isInUniversalModMenu ? 'UniversalModMenu' : 'GameTopLeft', CustomMenuButton);
     moduleRegistry.append('GameTopRight', CreatorToolsWindow);
     moduleRegistry.append('Game', MapTextureReplacerWindow);
+    moduleRegistry.append('Game', PaintCoveragePopup);
 
     console.log(mod.id + " UI module registrations completed.");
 }

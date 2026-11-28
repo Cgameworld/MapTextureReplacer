@@ -11,7 +11,7 @@ import TextureSelect from './TextureSelect';
 import ToggleButton from './ToggleButton';
 import ClearTexturePaintButton from './ClearTexturePaintButton';
 import {
-    WindowOpen$, SetWindowOpen,
+    WindowOpen$, SetWindowOpen, ActiveTab$, SetActiveTab,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
     ChangePack, SetActivePackDropdown, ResetTextureSelectData, OpenTextureZip,
     ChangeFloatField, ResetTiling, ResetGroupTextures, SetRoadsideVisual,
@@ -101,8 +101,8 @@ const MapTextureReplacerWindow: React.FC = () => {
     const persistedPack = useValue(ActivePackDropdown$);
     const detected = useValue(DetectedPacks$);
     const texturePack = useValue(TexturePack$);
+    const activeTab = useValue(ActiveTab$);
 
-    const [activeTab, setActiveTab] = useState<string>('GRASS');
     const [selectedPack, setSelectedPack] = useState<string>(persistedPack);
     const [zipOptions, setZipOptions] = useState<DropdownOption[]>([]);
     const lastTexturePackRef = useRef<string>(texturePack); // baseline so we ignore the value present at mount
@@ -136,7 +136,7 @@ const MapTextureReplacerWindow: React.FC = () => {
 
     const onSelectTab = (id: unknown) => {
         engine.trigger('audio.playSound', 'select-item', 1);
-        setActiveTab(id as string);
+        SetActiveTab(id as string);
     };
 
     const onBasePackChange = (value: string) => {

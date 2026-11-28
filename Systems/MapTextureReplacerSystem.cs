@@ -15,9 +15,11 @@ using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
+using Unity.Collections;
 using Unity.Entities;
 using Unity.Mathematics;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace MapTextureReplacer.Systems
 {
@@ -573,6 +575,47 @@ namespace MapTextureReplacer.Systems
             }
         }
 
+        //read-only GPU readback of the playable area paint, an unpainted (released) splatmap reports 0
+        public void MeasurePaintCoverage(Action<float> onMeasured)
+        {
+            if (HasActiveTerrain())
+            {
+                if (m_terrainMaterialSystem.UserSplatmap is RenderTexture splatmap)
+                {
+                    AsyncGPUReadback.Request(splatmap, 0, request =>
+                    {
+                        if (request.hasError) Mod.log.Info("Paint coverage readback failed");
+                        else onMeasured(PaintCoveragePercent(request));
+                    });
+                }
+                else
+                {
+                    onMeasured(0f);
+                }
+            }
+        }
+
+        //R8G8 splatmap read as 4 texels per ulong, any non-zero texel counts as painted
+        private static float PaintCoveragePercent(AsyncGPUReadbackRequest request)
+        {
+            NativeArray<ulong> packed = request.GetData<ulong>();
+            int painted = 0;
+            for (int i = 0; i < packed.Length; i++)
+            {
+                ulong texels = packed[i];
+                if (texels != 0)
+                {
+                    for (int shift = 0; shift < 64; shift += 16)
+                    {
+                        if (((texels >> shift) & 0xFFFF) != 0) painted++;
+                    }
+                }
+            }
+            float percent = 100f * painted / (request.width * request.height);
+            Mod.log.Info($"Paint coverage {percent:0.###}%");
+            return percent;
+        }
+
         public void ResetTextureSelectData()
         {
             textureSelectData = DefaultSelectData();
@@ -1031,6 +1074,10 @@ namespace MapTextureReplacer.Systems
             if (group == "grass" || group == "dirt" || group == "rock") return PrefabHasSlot(source, $"colossal_Terrain{char.ToUpper(group[0])}{group.Substring(1)}Diffuse");
             return true;
         }
+
+        //json packs always load their textures as legacy
+        public bool IsLegacyPack(string packId) =>
+            packId.EndsWith(".json") || (PackPrefab(packId) is TerrainRenderSettingsPrefab prefab && prefab.isLegacyFormat);
 
         private TerrainRenderSettingsPrefab PackPrefab(string packId) =>
             !string.IsNullOrEmpty(packId) && m_prefabSystem.TryGetPrefab(PrefabIDParse(packId), out PrefabBase prefab) ? prefab as TerrainRenderSettingsPrefab : null;

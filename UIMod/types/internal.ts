@@ -1,7 +1,7 @@
 //from Traffic mod
 
 import { ReactElement, PropsWithChildren, ReactNode, Context } from "react";
-import { TooltipProps } from "cs2/ui";
+import { TooltipProps, ButtonProps } from "cs2/ui";
 import { getModule } from "cs2/modding";
 
 interface DescriptionTooltipProps extends Omit<TooltipProps, 'tooltip'> {
@@ -33,6 +33,30 @@ interface DialogStackValue {
 interface DialogClasses {
     dialog: string;
     paragraphs: string;
+    iconLayout: string;
+    icon: string;
+    mainColumn: string;
+    buttons: string;
+    button: string;
+}
+
+interface DialogProps {
+    title?: ReactNode;
+    buttons?: ReactNode;
+    content?: ReactNode;
+    wide?: boolean;
+    onClose?: () => void;
+    children?: ReactNode;
+}
+
+interface DialogContextValue {
+    onClose: () => void;
+}
+
+interface DialogButtonClasses {
+    button: string;
+    negative: string;
+    blue: string;
 }
 
 export class VanillaComponentsResolver {
@@ -60,12 +84,32 @@ export class VanillaComponentsResolver {
         return this._dialogClasses ??= getModule("game-ui/common/panel/dialog/dialog.module.scss", "classes");
     }
 
+    public get Dialog(): (props: DialogProps) => ReactElement {
+        return this._dialog ??= getModule("game-ui/common/panel/dialog/dialog.tsx", "Dialog");
+    }
+
+    public get DialogContext(): Context<DialogContextValue> {
+        return this._dialogContext ??= getModule("game-ui/common/panel/dialog/dialog.tsx", "DialogContext");
+    }
+
+    public get Button(): (props: PropsWithChildren<ButtonProps>) => ReactElement {
+        return this._button ??= getModule("game-ui/common/input/button/button.tsx", "Button");
+    }
+
+    public get DialogButtonClasses(): DialogButtonClasses {
+        return this._dialogButtonClasses ??= getModule("game-ui/common/input/button/themes/dialog-button.module.scss", "classes");
+    }
+
     private static _instance: VanillaComponentsResolver = new VanillaComponentsResolver();
     private readonly _descriptionTooltip: (props: PropsWithChildren<DescriptionTooltipProps>) => ReactElement;
     private _tabBar?: (props: TabBarProps) => ReactElement;
     private _tab?: (props: TabProps) => ReactElement;
     private _dialogStack?: Context<DialogStackValue>;
     private _dialogClasses?: DialogClasses;
+    private _dialog?: (props: DialogProps) => ReactElement;
+    private _dialogContext?: Context<DialogContextValue>;
+    private _button?: (props: PropsWithChildren<ButtonProps>) => ReactElement;
+    private _dialogButtonClasses?: DialogButtonClasses;
 
     private constructor() {
         this._descriptionTooltip = getModule("game-ui/common/tooltip/description-tooltip/description-tooltip.tsx", "DescriptionTooltip");
