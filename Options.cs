@@ -75,6 +75,9 @@ namespace MapTextureReplacer
             }
         }
 
+        [SettingsUISection(DisplayGroup)]
+        public bool ShowPresetBar { get; set; }
+
         [SettingsUISection(CreatorToolsGroup)]
         public bool ShowCameraHeight { get; set; }
 
@@ -135,6 +138,7 @@ namespace MapTextureReplacer
             InUniversalModMenu = false;
             ShowDownloadedPacks = true;
             ShowLocalPacks = true;
+            ShowPresetBar = true;
             ShowCameraHeight = false;
             ActivePreset = 0;
             CurrentTilingVector = Vector4.zero;

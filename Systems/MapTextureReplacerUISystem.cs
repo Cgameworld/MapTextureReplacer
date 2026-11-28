@@ -95,6 +95,12 @@ namespace MapTextureReplacer.Systems
             this.AddBinding(new TriggerBinding("map_texture", "add_preset", this.systemManaged.AddPreset));
             this.AddBinding(new TriggerBinding<int>("map_texture", "select_preset", this.systemManaged.SelectPreset));
             this.AddBinding(new TriggerBinding<int>("map_texture", "delete_preset", this.systemManaged.DeletePreset));
+            this.AddBinding(new TriggerBinding<int, string>("map_texture", "rename_preset", this.systemManaged.RenamePreset));
+            this.AddBinding(new TriggerBinding<int, int>("map_texture", "move_preset", this.systemManaged.MovePreset));
+
+            //polled so toggling it in the mod settings page shows up too
+            this.AddUpdateBinding(new GetterValueBinding<bool>("map_texture", "show_preset_bar", () => Mod.Options?.ShowPresetBar ?? true));
+            this.AddBinding(new TriggerBinding<bool>("map_texture", "set_show_preset_bar", SetShowPresetBar));
 
             //polled so changes made in the vanilla options menu show up too
             this.AddUpdateBinding(new GetterValueBinding<bool>("map_texture", "roadside_visual", () => SharedSettings.instance?.gameplay?.roadsideVisual ?? true));
@@ -184,6 +190,12 @@ namespace MapTextureReplacer.Systems
                     if (percent > PaintCoverageWarnPercent) m_PaintCoverage.Update(percent);
                 });
             }
+        }
+
+        public void SetShowPresetBar(bool show)
+        {
+            Mod.Options.ShowPresetBar = show;
+            AssetDatabase.global.SaveSettings();
         }
 
         public void SetRoadsideVisual(bool enabled)

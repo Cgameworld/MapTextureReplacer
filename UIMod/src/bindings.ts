@@ -20,6 +20,7 @@ export const MapCoverage$ = bindValue<number>(GROUP, "map_coverage", -1);
 export const PaintBrushIcons$ =bindValue<string>(GROUP, "paint_brush_icons", "");
 export const TextureAdjustments$ = bindValue<string>(GROUP, "get_texture_adjustments", "[]");
 export const Presets$ = bindValue<string>(GROUP, "get_presets", "{}");
+export const ShowPresetBar$ = bindValue<boolean>(GROUP, "show_preset_bar", true);
 
 // --- triggers (UI -> C#) ---
 export const ChangePack = (value: string) => trigger(GROUP, "change_pack", value);
@@ -40,3 +41,6 @@ export const ResetTextureAdjustment = (index: number) => trigger(GROUP, "reset_t
 export const AddPreset = () => trigger(GROUP, "add_preset");
 export const SelectPreset = (index: number) => trigger(GROUP, "select_preset", index);
 export const DeletePreset = (index: number) => trigger(GROUP, "delete_preset", index);
+export const RenamePreset = (index: number, name: string) => trigger(GROUP, "rename_preset", index, name);
+export const MovePreset = (from: number, to: number) => trigger(GROUP, "move_preset", from, to);
+export const SetShowPresetBar = (show: boolean) => trigger(GROUP, "set_show_preset_bar", show);

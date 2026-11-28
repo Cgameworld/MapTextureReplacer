@@ -29,6 +29,8 @@ namespace MapTextureReplacer.Locale
                 { m_Setting.GetOptionDescLocaleID(nameof(MapTextureReplacerOptions.ShowDownloadedPacks)), "When enabled, packs from the Paradox Mods folder appear in the dropdown." },
                 { m_Setting.GetOptionLabelLocaleID(nameof(MapTextureReplacerOptions.ShowLocalPacks)), "Show Local Packs" },
                 { m_Setting.GetOptionDescLocaleID(nameof(MapTextureReplacerOptions.ShowLocalPacks)), "When enabled, packs from the local Mods folder appear in the dropdown." },
+                { m_Setting.GetOptionLabelLocaleID(nameof(MapTextureReplacerOptions.ShowPresetBar)), "Show Preset Bar" },
+                { m_Setting.GetOptionDescLocaleID(nameof(MapTextureReplacerOptions.ShowPresetBar)), "When enabled, the preset tabs are shown at the top of the mod window. The active preset stays applied while the bar is hidden." },
 
                 { m_Setting.GetOptionLabelLocaleID(nameof(MapTextureReplacerOptions.ShowCameraHeight)), "Show Current Camera Height" },
                 { m_Setting.GetOptionDescLocaleID(nameof(MapTextureReplacerOptions.ShowCameraHeight)), "When enabled, displays a small window in the upper right corner showing the camera's current height above the ground." },

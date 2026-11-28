@@ -13,6 +13,9 @@ namespace MapTextureReplacer.Systems
     {
         public string presetsJsonString = "{}";
 
+        //keeps three tabs fitting in the bar at the window width
+        private const int MaxPresetNameLength = 20;
+
         private List<TexturePreset> m_presets = new List<TexturePreset>();
 
         private void LoadPresets()
@@ -72,6 +75,30 @@ namespace MapTextureReplacer.Systems
                     if (index < active) Mod.Options.ActivePreset = active - 1;
                     PersistPresets();
                 }
+            }
+        }
+
+        public void RenamePreset(int index, string name)
+        {
+            string trimmed = name?.Trim() ?? "";
+            if (index >= 0 && index < m_presets.Count && trimmed.Length > 0)
+            {
+                m_presets[index].Name = trimmed.Length > MaxPresetNameLength ? trimmed.Substring(0, MaxPresetNameLength) : trimmed;
+                PersistPresets();
+            }
+        }
+
+        //only the order changes, the active preset keeps its live settings and just follows to its new index
+        public void MovePreset(int from, int to)
+        {
+            if (from >= 0 && from < m_presets.Count && to >= 0 && to < m_presets.Count && from != to)
+            {
+                TexturePreset activePreset = m_presets[Mod.Options.ActivePreset];
+                TexturePreset moved = m_presets[from];
+                m_presets.RemoveAt(from);
+                m_presets.Insert(to, moved);
+                Mod.Options.ActivePreset = m_presets.IndexOf(activePreset);
+                PersistPresets();
             }
         }
 

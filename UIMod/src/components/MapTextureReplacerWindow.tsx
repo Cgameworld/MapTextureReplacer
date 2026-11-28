@@ -13,6 +13,7 @@ import ClearTexturePaintButton from './ClearTexturePaintButton';
 import PaintBrushFoldouts from './PaintBrushFoldouts';
 import TextureAdjustmentPanel from './TextureAdjustmentPanel';
 import PresetTabs from './PresetTabs';
+import PresetSettingsPanel from './PresetSettingsPanel';
 import {
     WindowOpen$, SetWindowOpen, ActiveTab$, SetActiveTab,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
@@ -109,12 +110,22 @@ const MapTextureReplacerWindow: React.FC = () => {
     const [selectedPack, setSelectedPack] = useState<string>(persistedPack);
     const [zipOptions, setZipOptions] = useState<DropdownOption[]>([]);
     const [adjustingIndex, setAdjustingIndex] = useState<number | null>(null);
+    const [presetLoading, setPresetLoading] = useState(false);
+    const [presetSettingsOpen, setPresetSettingsOpen] = useState(false);
     const lastTexturePackRef = useRef<string>(texturePack); // baseline so we ignore the value present at mount
 
     // the adjustment panel belongs to a row on the current tab
     useEffect(() => { setAdjustingIndex(null); }, [activeTab]);
 
-    const toggleAdjust = (index: number) => setAdjustingIndex(current => current === index ? null : index);
+    // the adjustment and preset panels share the attachment slot, opening one closes the other
+    const toggleAdjust = (index: number) => {
+        setPresetSettingsOpen(false);
+        setAdjustingIndex(current => current === index ? null : index);
+    };
+    const togglePresetSettings = () => {
+        setAdjustingIndex(null);
+        setPresetSettingsOpen(open => !open);
+    };
     const textureSelect = (index: number, label: string) => (
         <TextureSelect index={index} label={label} packOptions={packOptions} adjustingIndex={adjustingIndex} onAdjust={toggleAdjust} />
     );
@@ -238,15 +249,17 @@ const MapTextureReplacerWindow: React.FC = () => {
             title="Map Texture Replacer"
             onClose={() => SetWindowOpen(false)}
             style={{ width: '450rem' }}
-            attachment={adjustingIndex !== null ? <TextureAdjustmentPanel index={adjustingIndex} onClose={() => setAdjustingIndex(null)} /> : null}
+            attachment={adjustingIndex !== null
+                ? <TextureAdjustmentPanel index={adjustingIndex} onClose={() => setAdjustingIndex(null)} />
+                : presetSettingsOpen ? <PresetSettingsPanel onClose={() => setPresetSettingsOpen(false)} /> : null}
         >
             <div style={{ padding: '8rem' }}>
-                <PresetTabs />
+                <PresetTabs onLoadingChange={setPresetLoading} onToggleSettings={togglePresetSettings} />
 
                 <div className="field_MBO" style={{ minHeight: '52.5rem', marginTop: '4rem' }}>
                     <div className="label_DGc label_ZLb">Base Pack</div>
                     <div style={{ width: '67%' }}>
-                        <Dropdown options={basePackOptions} selected={selectedPack} onSelectionChanged={onBasePackChange} />
+                        <Dropdown options={basePackOptions} selected={presetLoading ? 'Loading...' : selectedPack} onSelectionChanged={onBasePackChange} />
                     </div>
                 </div>
 

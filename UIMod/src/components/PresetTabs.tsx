@@ -6,19 +6,20 @@ import engine from 'cohtml/cohtml';
 import { VanillaComponentsResolver } from '../../types/internal';
 import styles from './MapTextureReplacerWindow.module.scss';
 import { getPortalContainer, ScrollableDropdown } from './Dropdown';
-import { Presets$, AddPreset, SelectPreset, DeletePreset } from '../bindings';
+import { Presets$, ShowPresetBar$, AddPreset, SelectPreset, DeletePreset } from '../bindings';
 
 // more presets than this collapse into the overflow menu, sized so the row never wraps at the 450rem window width
 const MAX_VISIBLE_TABS = 3;
 const ADD_ID = 'add';
 const MORE_ID = 'more';
+const SETTINGS_ID = 'settings';
 
 interface PresetState {
     names: string[];
     active: number;
 }
 
-const usePresets = (): PresetState => {
+export const usePresets = (): PresetState => {
     const raw = useValue(Presets$);
     try {
         const parsed = JSON.parse(raw || '{}');
@@ -26,6 +27,21 @@ const usePresets = (): PresetState => {
     } catch {
         return { names: [], active: 0 };
     }
+};
+
+export const useConfirmDeletePreset = (names: string[]) => {
+    const dialogs = useContext(VanillaComponentsResolver.instance.DialogStack);
+    return (index: number) => {
+        dialogs.showDialog(
+            <ConfirmationDialog
+                title="Delete Preset"
+                message={`Delete ${names[index]}? Its pack, textures, tiling and adjustments will be lost.`}
+                confirm="Delete"
+                cancel="Cancel"
+                onConfirm={() => DeletePreset(index)}
+            />
+        );
+    };
 };
 
 // first tabs in order, the selected one swapped into the last visible spot when it would otherwise be hidden
@@ -80,10 +96,16 @@ const OverflowMenu: React.FC<OverflowMenuProps> = ({ anchor, items, onPick, onCl
     );
 };
 
-const PresetTabs: React.FC = () => {
-    const { TabBar, Tab } = VanillaComponentsResolver.instance;
-    const dialogs = useContext(VanillaComponentsResolver.instance.DialogStack);
+interface PresetTabsProps {
+    onLoadingChange: (loading: boolean) => void;
+    onToggleSettings: () => void;
+}
+
+const PresetTabs: React.FC<PresetTabsProps> = ({ onLoadingChange, onToggleSettings }) => {
+    const { TabBar, Tab, DescriptionTooltip } = VanillaComponentsResolver.instance;
     const { names, active } = usePresets();
+    const showBar = useValue(ShowPresetBar$);
+    const confirmDelete = useConfirmDeletePreset(names);
     const [pending, setPending] = useState<number | null>(null);
     const [menuOpen, setMenuOpen] = useState(false);
     const moreRef = useRef<HTMLDivElement | null>(null);
@@ -91,16 +113,17 @@ const PresetTabs: React.FC = () => {
     // C# confirmed the switch (or the list changed under it)
     useEffect(() => { setPending(null); }, [active, names.length]);
     useEffect(() => { if (names.length <= MAX_VISIBLE_TABS) setMenuOpen(false); }, [names.length]);
+    useEffect(() => { onLoadingChange(pending !== null); }, [pending]);
 
     const selected = pending ?? active;
     const shown = visibleIndices(names.length, selected);
     const hidden = names.map((name, index) => ({ index, name })).filter(item => !shown.includes(item.index));
 
-    // the tab highlight renders first, then the texture reload stalls the frame
+    // the tab highlight and Loading... render first, then the texture reload stalls the frame
     const select = (index: number) => {
         if (index !== active && pending === null) {
             setPending(index);
-            setTimeout(() => SelectPreset(index), 50);
+            setTimeout(() => SelectPreset(index), 100);
         }
     };
 
@@ -110,6 +133,8 @@ const PresetTabs: React.FC = () => {
             if (pending === null) AddPreset();
         } else if (id === MORE_ID) {
             setMenuOpen(open => !open);
+        } else if (id === SETTINGS_ID) {
+            onToggleSettings();
         } else {
             select(id as number);
         }
@@ -121,32 +146,24 @@ const PresetTabs: React.FC = () => {
         select(index);
     };
 
-    const confirmDelete = (e: React.MouseEvent, index: number) => {
+    const onDeleteClick = (e: React.MouseEvent, index: number) => {
         e.stopPropagation();
         engine.trigger('audio.playSound', 'select-item', 1);
-        dialogs.showDialog(
-            <ConfirmationDialog
-                title="Delete Preset"
-                message={`Delete ${names[index]}? Its pack, textures, tiling and adjustments will be lost.`}
-                confirm="Delete"
-                cancel="Cancel"
-                onConfirm={() => DeletePreset(index)}
-            />
-        );
+        confirmDelete(index);
     };
 
-    if (names.length === 0) return null;
+    if (names.length === 0 || !showBar) return null;
 
     return (
         <>
             <TabBar className={styles.presetTabBar}>
                 <div className={styles.presetStripLead} />
                 {shown.map(index => (
-                    <Tab key={index} id={index} selectedId={selected} onSelect={onSelect} className={styles.presetTab}>
+                    <Tab key={index} id={index} selectedId={selected} onSelect={onSelect} className={`${styles.presetTab} ${styles.presetNameTab}`}>
                         <div className={styles.presetTabLabel}>
-                            {names[index]}
+                            <span className={styles.presetTabName}>{names[index]}</span>
                             {index === selected && names.length > 1 && pending === null && (
-                                <div className={`tinted-icon_iKo ${styles.presetDelete}`} style={{ maskImage: 'url(Media/Glyphs/Close.svg)' }} onClick={(e) => confirmDelete(e, index)} />
+                                <div className={`tinted-icon_iKo ${styles.presetDelete}`} style={{ maskImage: 'url(Media/Glyphs/Close.svg)' }} onClick={(e) => onDeleteClick(e, index)} />
                             )}
                         </div>
                     </Tab>
@@ -159,7 +176,14 @@ const PresetTabs: React.FC = () => {
                     </Tab>
                 )}
                 <Tab id={ADD_ID} selectedId={selected} onSelect={onSelect} className={styles.presetTab}>
-                    <TabIcon src="Media/Glyphs/Plus.svg" />
+                    <DescriptionTooltip title="Add Preset" description="Save the current pack, textures, tiling and adjustments as a new preset">
+                        <TabIcon src="Media/Glyphs/Plus.svg" />
+                    </DescriptionTooltip>
+                </Tab>
+                <Tab id={SETTINGS_ID} selectedId={selected} onSelect={onSelect} className={styles.presetTab}>
+                    <DescriptionTooltip title="Preset Settings" description="Rename, reorder or delete presets, and toggle the preset bar">
+                        <TabIcon src="Media/Glyphs/Gear.svg" />
+                    </DescriptionTooltip>
                 </Tab>
                 <div className={styles.presetStripTail} />
             </TabBar>
