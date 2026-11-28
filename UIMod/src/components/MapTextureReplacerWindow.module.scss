@@ -23,9 +23,64 @@
     padding-left: 13rem !important;
 }
 
+// the panel background is translucent, so the dark strip is painted per piece instead of on the bar, keeping the selected tab identical to the content below
 .presetTabBar {
+    --presetStripColor: rgba(0, 0, 0, 0.42);
+    --minTabWidth: 0rem !important;
     flex-wrap: nowrap !important;
-    padding-top: 0rem !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+    height: auto !important;
+    padding: 0rem !important;
+    margin: -8rem -8rem 0rem -8rem;
+    border-bottom-style: none !important;
+}
+
+.presetTabBar button + button {
+    margin-left: 0rem !important;
+}
+
+.presetStripLead {
+    flex: 0 0 8rem;
+    background-color: var(--presetStripColor);
+}
+
+.presetStripTail {
+    flex: 1 1 auto;
+    background-color: var(--presetStripColor);
+}
+
+.presetTab {
+    flex: 0 0 auto !important;
+    text-transform: initial !important;
+    overflow: hidden !important;
+    margin: 0rem !important;
+    padding: 11rem 0rem 5rem 0rem !important;
+    border-radius: 0rem !important;
+    background-image: none !important;
+    background-color: var(--presetStripColor) !important;
+}
+
+.presetTab:hover {
+    background-color: rgba(0, 0, 0, 0.18) !important;
+}
+
+.presetTab:global(.selected) {
+    background-color: transparent !important;
+    background-image: none !important;
+}
+
+// outward shadow of a rounded box fills the gap above and the corners around the selected tab with the strip color
+.presetTab:global(.selected)::before {
+    content: " ";
+    position: absolute;
+    top: 5rem;
+    left: 0rem;
+    right: 0rem;
+    bottom: -20rem;
+    border-radius: 9rem;
+    box-shadow: 0rem 0rem 0rem 40rem var(--presetStripColor);
+    pointer-events: none;
 }
 
 .presetTabLabel {

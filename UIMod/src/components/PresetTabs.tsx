@@ -139,9 +139,10 @@ const PresetTabs: React.FC = () => {
 
     return (
         <>
-            <TabBar className={`${styles.tabBar} ${styles.presetTabBar}`}>
+            <TabBar className={styles.presetTabBar}>
+                <div className={styles.presetStripLead} />
                 {shown.map(index => (
-                    <Tab key={index} id={index} selectedId={selected} onSelect={onSelect} className={styles.tab}>
+                    <Tab key={index} id={index} selectedId={selected} onSelect={onSelect} className={styles.presetTab}>
                         <div className={styles.presetTabLabel}>
                             {names[index]}
                             {index === selected && names.length > 1 && pending === null && (
@@ -151,15 +152,16 @@ const PresetTabs: React.FC = () => {
                     </Tab>
                 ))}
                 {hidden.length > 0 && (
-                    <Tab id={MORE_ID} selectedId={selected} onSelect={onSelect} className={styles.tab}>
+                    <Tab id={MORE_ID} selectedId={selected} onSelect={onSelect} className={styles.presetTab}>
                         <div ref={moreRef}>
                             <TabIcon src="Media/Glyphs/More.svg" />
                         </div>
                     </Tab>
                 )}
-                <Tab id={ADD_ID} selectedId={selected} onSelect={onSelect} className={styles.tab}>
+                <Tab id={ADD_ID} selectedId={selected} onSelect={onSelect} className={styles.presetTab}>
                     <TabIcon src="Media/Glyphs/Plus.svg" />
                 </Tab>
+                <div className={styles.presetStripTail} />
             </TabBar>
             {menuOpen && hidden.length > 0 && moreRef.current && (
                 <OverflowMenu anchor={moreRef.current} items={hidden} onPick={onPickHidden} onClose={() => setMenuOpen(false)} />
