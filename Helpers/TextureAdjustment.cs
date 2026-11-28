@@ -25,16 +25,18 @@ namespace MapTextureReplacer.Helpers
 
         public TextureAdjustment Clone() => (TextureAdjustment)MemberwiseClone();
 
+        //unclamped so typed values can go past the slider range like tiling, the job saturates the final pixel
         public bool TrySet(string field, float value)
         {
+            if (float.IsNaN(value) || float.IsInfinity(value)) return false;
             switch (field)
             {
-                case nameof(Brightness): Brightness = Mathf.Clamp(value, -100f, 100f); return true;
-                case nameof(Contrast): Contrast = Mathf.Clamp(value, -100f, 100f); return true;
-                case nameof(Saturation): Saturation = Mathf.Clamp(value, -100f, 100f); return true;
-                case nameof(TintStrength): TintStrength = Mathf.Clamp(value, 0f, 100f); return true;
-                case nameof(NormalStrength): NormalStrength = Mathf.Clamp(value, 0f, 200f); return true;
-                case nameof(Rotation): Rotation = Mathf.Clamp(value, -180f, 180f); return true;
+                case nameof(Brightness): Brightness = value; return true;
+                case nameof(Contrast): Contrast = value; return true;
+                case nameof(Saturation): Saturation = value; return true;
+                case nameof(TintStrength): TintStrength = value; return true;
+                case nameof(NormalStrength): NormalStrength = value; return true;
+                case nameof(Rotation): Rotation = value; return true;
                 default: return false;
             }
         }

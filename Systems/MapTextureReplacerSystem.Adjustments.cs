@@ -70,7 +70,7 @@ namespace MapTextureReplacer.Systems
                 }
                 else
                 {
-                    Mod.log.Info($"Unknown adjustment field {field}");
+                    Mod.log.Info($"Ignoring adjustment {field} {value}");
                 }
             }
         }
