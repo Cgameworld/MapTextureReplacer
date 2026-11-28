@@ -390,6 +390,7 @@ namespace MapTextureReplacer.Systems
 
 
             ClearAllOverrides();
+            ClearAdjustments();
             if (HasActiveTerrain()) m_terrainMaterialSystem.ApplyRenderSettings();
 
             if (current == "none")
@@ -1165,9 +1166,7 @@ namespace MapTextureReplacer.Systems
         {
             ResetTextureSelectData();
             ClearAllOverrides();
-            m_adjustments.Clear();
-            SetAdjustmentsJson();
-            ReleaseAllAdjustedTextures();
+            ClearAdjustments();
             if (HasActiveTerrain())
             {
                 RestoreTilingDefaults();

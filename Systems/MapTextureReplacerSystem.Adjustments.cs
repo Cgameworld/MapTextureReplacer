@@ -191,6 +191,15 @@ namespace MapTextureReplacer.Systems
             }
         }
 
+        //globals still point at the released copies until the caller's ApplyRenderSettings restores them
+        private void ClearAdjustments()
+        {
+            m_adjustments.Clear();
+            SetAdjustmentsJson();
+            PersistAdjustments();
+            ReleaseAllAdjustedTextures();
+        }
+
         private void ReleaseAllAdjustedTextures()
         {
             foreach (string slot in m_adjusted.Keys.ToList()) ReleaseAdjustedTexture(slot);

@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useValue } from 'cs2/api';
-import { Button } from 'cs2/ui';
+import engine from 'cohtml/cohtml';
 import { VanillaComponentsResolver } from '../../types/internal';
 import Dropdown, { DropdownOption } from './Dropdown';
 import { isNormalSlot } from './TextureAdjustmentPanel';
@@ -66,14 +66,13 @@ const TextureSelect: React.FC<TextureSelectProps> = ({ index, label, packOptions
                 <Dropdown options={options} selected={selected} onSelectionChanged={onSelectionChanged} dropdownTextChar={11} />
             </div>
             <DescriptionTooltip title="Adjust Texture" description={isNormalSlot(index) ? 'Normal strength and rotation' : 'Brightness, contrast, saturation and tint'}>
-                <Button
-                    variant="icon"
-                    src="Media/Game/Icons/NewUI/Palette_Button.svg"
-                    tinted
-                    selected={adjustingIndex === index}
-                    style={{ flex: '0 0 auto', width: '36rem', height: '36rem' }}
-                    onSelect={() => onAdjust(index)}
-                />
+                <button
+                    className={`button_WWa button_SH8${adjustingIndex === index ? ' focused' : ''}`}
+                    style={{ flex: '0 0 auto', height: '35rem', padding: '1rem 3.5rem 0rem' }}
+                    onClick={() => { onAdjust(index); engine.trigger('audio.playSound', 'select-item', 1); }}
+                >
+                    <div className="tinted-icon_iKo icon_OPJ" style={{ maskImage: 'url(Media/Game/Icons/NewUI/Palette_Button.svg)', width: '34rem', height: '34rem', marginRight: '0rem' }} />
+                </button>
             </DescriptionTooltip>
         </div>
     );
