@@ -4,8 +4,8 @@ import engine from 'cohtml/cohtml';
 import { VanillaComponentsResolver } from '../../types/internal';
 import { ClearTexturePaint } from '../bindings';
 
-const MESSAGE = 'Are you sure you want to delete all painted textures on this map? Recommended only for new maps.';
-const BACKUP_MESSAGE = 'If using on an existing save, please back up your save before continuing';
+const MESSAGE = 'Are you sure you want to delete all texture paint on this map? Recommended only for new saves.';
+const BACKUP_MESSAGE = 'If you are on an existing save, please back up your save before continuing';
 
 // vanilla renders children below the message, the shipped typings just omit the prop
 const ConfirmationDialogWithContent = ConfirmationDialog as React.FC<PropsWithChildren<ConfirmationDialogProps>>;
