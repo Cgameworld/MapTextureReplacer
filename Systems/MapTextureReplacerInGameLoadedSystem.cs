@@ -59,7 +59,7 @@ namespace MapTextureReplacer.Systems
             if (prefab is TerrainRenderSettingsPrefab settings) AddTerrainPack(settings, source);
         }
 
-        //vanilla biome prefabs are only reachable through the prefab system's internal list; stock (new map default) goes first, base theme always last
+        //vanilla biome prefabs are only reachable through the prefab system's internal list; mediterranean then arid first, then stock/others, base theme always last
         private void AddVanillaPrefabs()
         {
             FieldInfo prefabsField = typeof(PrefabSystem).GetField("m_Prefabs", BindingFlags.Instance | BindingFlags.NonPublic);
@@ -78,11 +78,13 @@ namespace MapTextureReplacer.Systems
                 if (prefab is TerrainRenderSettingsPrefab settings && AssetDatabase.global.resources.prefabsMap.TryGetGuid(settings, out _)) vanilla.Add(settings);
             }
 
-            foreach (TerrainRenderSettingsPrefab settings in vanilla.OrderBy(p => p.name == "DefaultTerrainRenderSettings"))
+            foreach (TerrainRenderSettingsPrefab settings in vanilla.OrderBy(p => VanillaRank(p.name)))
             {
                 AddTerrainPack(settings, "vanilla");
             }
         }
+
+        private static int VanillaRank(string prefabName) => prefabName.Contains("Mediterranean") ? 0 : prefabName.Contains("Arid") ? 1 : prefabName == "DefaultTerrainRenderSettings" ? 3 : 2;
 
         private TerrainRenderSettingsPrefab StockTerrainPrefab()
         {

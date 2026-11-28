@@ -4,7 +4,7 @@ import { VanillaComponentsResolver } from '../../types/internal';
 import { PaintBrushIcons$ } from '../bindings';
 import styles from './PaintBrushFoldouts.module.scss';
 
-const BRUSHES = ['Material Dry Brush', 'Material Lush Brush', 'Material Dirt Brush', 'Material Sand Brush'];
+const BRUSHES = ['Material Dry Paint', 'Material Lush Paint', 'Material Dirt Paint', 'Material Sand Paint'];
 
 const PaintBrushFoldouts: React.FC<{ brushFields: (i: number) => React.ReactNode }> = ({ brushFields }) => {
     const { InfoSectionFoldout } = VanillaComponentsResolver.instance;
