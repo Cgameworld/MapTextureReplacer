@@ -59,12 +59,6 @@ interface DialogButtonClasses {
     blue: string;
 }
 
-interface ItemGridClasses {
-    item: string;
-    itemInner: string;
-    thumbnail: string;
-}
-
 export class VanillaComponentsResolver {
     public static get instance() {
         return this._instance
@@ -110,12 +104,7 @@ export class VanillaComponentsResolver {
         return this._infoSectionFoldout ??= getModule("game-ui/game/components/selected-info-panel/shared-components/info-section/info-section-foldout.tsx", "InfoSectionFoldout");
     }
 
-    public get ItemGridClasses(): ItemGridClasses {
-        return this._itemGridClasses ??= getModule("game-ui/game/components/item-grid/item-grid.module.scss", "classes");
-    }
-
     private static _instance: VanillaComponentsResolver = new VanillaComponentsResolver();
-    private _itemGridClasses?: ItemGridClasses;
     private _infoSectionFoldout?: (props: PropsWithChildren<InfoSectionFoldoutProps>) => ReactElement;
     private readonly _descriptionTooltip: (props: PropsWithChildren<DescriptionTooltipProps>) => ReactElement;
     private _tabBar?: (props: TabBarProps) => ReactElement;

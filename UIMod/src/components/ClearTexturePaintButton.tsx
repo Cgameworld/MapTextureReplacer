@@ -52,7 +52,7 @@ const ClearTexturePaintButton: React.FC = () => {
 
     return (
         <div className="field_MBO" style={{ minHeight: '52.5rem' }}>
-            <div className="label_DGc label_ZLb" style={{ whiteSpace: 'nowrap' }}>{`Coverage (${percentText}%)`}</div>
+            <div className="label_DGc label_ZLb" style={{ whiteSpace: 'nowrap' }}>{`Coverage: (${percentText}%)`}</div>
             <button className="button_WWa button_SH8" style={{ flex: '0 0 auto' }} onClick={onClick}>
                 Delete All Texture Paint
             </button>

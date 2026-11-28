@@ -10,7 +10,7 @@ import Slider from './Slider';
 import TextureSelect from './TextureSelect';
 import ToggleButton from './ToggleButton';
 import ClearTexturePaintButton from './ClearTexturePaintButton';
-import TexturePaintPrototype from './TexturePaintPrototype';
+import PaintBrushFoldouts from './PaintBrushFoldouts';
 import {
     WindowOpen$, SetWindowOpen, ActiveTab$, SetActiveTab,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
@@ -193,7 +193,7 @@ const MapTextureReplacerWindow: React.FC = () => {
         {
             id: 'TEXTURE_PAINT', label: 'Texture Paint', width: 139, header: <ClearTexturePaintButton />, content: (
                 <>
-                    <TexturePaintPrototype brushFields={(i) => (
+                    <PaintBrushFoldouts brushFields={(i) => (
                         <>
                             <TextureSelect index={6 + i * 2} label="Diffuse" packOptions={packOptions} />
                             <TextureSelect index={7 + i * 2} label="Normal" packOptions={packOptions} />

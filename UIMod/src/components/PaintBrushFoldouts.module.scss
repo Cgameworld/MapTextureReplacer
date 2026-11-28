@@ -1,0 +1,24 @@
+.foldout {
+    margin-bottom: 6rem;
+}
+
+.foldHeader {
+    display: flex;
+    align-items: center;
+}
+
+.foldIcon {
+    width: 40rem;
+    height: 40rem;
+    margin-right: 10rem;
+    flex: 0 0 auto;
+}
+
+.foldTitle {
+    font-size: var(--fontSizeL);
+    color: var(--normalTextColor);
+}
+
+.foldBody {
+    padding-top: 4rem;
+}
