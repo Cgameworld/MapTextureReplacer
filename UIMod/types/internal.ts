@@ -1,7 +1,7 @@
 //from Traffic mod
 
 import { ReactElement, PropsWithChildren, ReactNode, Context } from "react";
-import { TooltipProps, ButtonProps } from "cs2/ui";
+import { TooltipProps, ButtonProps, InfoSectionFoldoutProps } from "cs2/ui";
 import { getModule } from "cs2/modding";
 
 interface DescriptionTooltipProps extends Omit<TooltipProps, 'tooltip'> {
@@ -59,6 +59,12 @@ interface DialogButtonClasses {
     blue: string;
 }
 
+interface ItemGridClasses {
+    item: string;
+    itemInner: string;
+    thumbnail: string;
+}
+
 export class VanillaComponentsResolver {
     public static get instance() {
         return this._instance
@@ -100,7 +106,17 @@ export class VanillaComponentsResolver {
         return this._dialogButtonClasses ??= getModule("game-ui/common/input/button/themes/dialog-button.module.scss", "classes");
     }
 
+    public get InfoSectionFoldout(): (props: PropsWithChildren<InfoSectionFoldoutProps>) => ReactElement {
+        return this._infoSectionFoldout ??= getModule("game-ui/game/components/selected-info-panel/shared-components/info-section/info-section-foldout.tsx", "InfoSectionFoldout");
+    }
+
+    public get ItemGridClasses(): ItemGridClasses {
+        return this._itemGridClasses ??= getModule("game-ui/game/components/item-grid/item-grid.module.scss", "classes");
+    }
+
     private static _instance: VanillaComponentsResolver = new VanillaComponentsResolver();
+    private _itemGridClasses?: ItemGridClasses;
+    private _infoSectionFoldout?: (props: PropsWithChildren<InfoSectionFoldoutProps>) => ReactElement;
     private readonly _descriptionTooltip: (props: PropsWithChildren<DescriptionTooltipProps>) => ReactElement;
     private _tabBar?: (props: TabBarProps) => ReactElement;
     private _tab?: (props: TabProps) => ReactElement;

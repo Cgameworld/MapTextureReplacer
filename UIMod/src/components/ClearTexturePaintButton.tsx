@@ -2,7 +2,8 @@ import React, { PropsWithChildren, useContext, useLayoutEffect, useRef } from 'r
 import { ConfirmationDialog, ConfirmationDialogProps, FormattedParagraphs } from 'cs2/ui';
 import engine from 'cohtml/cohtml';
 import { VanillaComponentsResolver } from '../../types/internal';
-import { ClearTexturePaint } from '../bindings';
+import { useValue } from 'cs2/api';
+import { ClearTexturePaint, MapCoverage$ } from '../bindings';
 
 const MESSAGE = 'Are you sure you want to delete all texture paint on this map? Recommended only for new saves.';
 const BACKUP_MESSAGE = 'If you are on an existing save, please back up your save before continuing';
@@ -41,6 +42,8 @@ const DeleteTexturePaintDialog: React.FC = () => {
 
 const ClearTexturePaintButton: React.FC = () => {
     const dialogs = useContext(VanillaComponentsResolver.instance.DialogStack);
+    const coverage = useValue(MapCoverage$);
+    const percentText = coverage < 0 ? '-' : (coverage > 0 && coverage < 1 ? '<1' : String(Math.round(coverage)));
 
     const onClick = () => {
         engine.trigger('audio.playSound', 'select-item', 1);
@@ -49,7 +52,8 @@ const ClearTexturePaintButton: React.FC = () => {
 
     return (
         <div className="field_MBO" style={{ minHeight: '52.5rem' }}>
-            <button className="button_WWa button_SH8" onClick={onClick}>
+            <div className="label_DGc label_ZLb" style={{ whiteSpace: 'nowrap' }}>{`Coverage (${percentText}%)`}</div>
+            <button className="button_WWa button_SH8" style={{ flex: '0 0 auto' }} onClick={onClick}>
                 Delete All Texture Paint
             </button>
         </div>

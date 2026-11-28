@@ -16,6 +16,8 @@ export const ActivePackDropdown$ = bindValue<string>(GROUP, "get_active_pack_dro
 export const TexturePack$ = bindValue<string>(GROUP, "texture_pack", "");
 export const RoadsideVisual$ = bindValue<boolean>(GROUP, "roadside_visual", true);
 export const PaintCoverage$ = bindValue<number>(GROUP, "paint_coverage", -1);
+export const MapCoverage$ = bindValue<number>(GROUP, "map_coverage", -1);
+export const PaintBrushIcons$ =bindValue<string>(GROUP, "paint_brush_icons", "");
 
 // --- triggers (UI -> C#) ---
 export const ChangePack = (value: string) => trigger(GROUP, "change_pack", value);

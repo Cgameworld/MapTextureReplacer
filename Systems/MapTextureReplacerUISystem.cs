@@ -1,7 +1,11 @@
 using Colossal.IO.AssetDatabase;
 using Colossal.UI.Binding;
+using Game.Prefabs;
 using Game.Settings;
 using Game.UI;
+using Newtonsoft.Json;
+using Unity.Collections;
+using Unity.Entities;
 
 namespace MapTextureReplacer.Systems
 {
@@ -11,13 +15,21 @@ namespace MapTextureReplacer.Systems
         private ValueBinding<bool> m_WindowOpen;
         private ValueBinding<string> m_ActiveTab;
         private ValueBinding<float> m_PaintCoverage;
+        private ValueBinding<float> m_MapCoverage;
         private const float PaintCoverageWarnPercent = 60f;
+        private PrefabSystem m_PrefabSystem;
+        private EntityQuery m_TerraformingQuery;
+        private string m_PaintBrushIcons = "";
 
         protected override void OnCreate()
         {
             this.systemManaged = this.World.GetExistingSystemManaged<MapTextureReplacerSystem>();
 
             base.OnCreate();
+
+            m_PrefabSystem = World.GetOrCreateSystemManaged<PrefabSystem>();
+            m_TerraformingQuery = GetEntityQuery(ComponentType.ReadOnly<TerraformingData>(), ComponentType.ReadOnly<PrefabData>());
+            this.AddUpdateBinding(new GetterValueBinding<string>("map_texture", "paint_brush_icons", GetPaintBrushIcons));
 
             this.AddUpdateBinding(new GetterValueBinding<bool>("map_texture", "in_univeral_mod_menu", () =>
             {
@@ -61,7 +73,11 @@ namespace MapTextureReplacer.Systems
             this.AddBinding(new TriggerBinding<int, string>("map_texture", "open_image", this.systemManaged.OpenImage));
             this.AddBinding(new TriggerBinding<int>("map_texture", "reset_texture", this.systemManaged.ResetTexture));
             this.AddBinding(new TriggerBinding<string>("map_texture", "reset_group_textures", this.systemManaged.ResetGroupTextures));
-            this.AddBinding(new TriggerBinding("map_texture", "clear_texture_paint", this.systemManaged.ClearTexturePaint));
+            this.AddBinding(new TriggerBinding("map_texture", "clear_texture_paint", ClearTexturePaint));
+
+            //-1 until measured, refreshed whenever the Texture Paint tab is shown
+            m_MapCoverage = new ValueBinding<float>("map_texture", "map_coverage", -1f);
+            this.AddBinding(m_MapCoverage);
 
             this.AddUpdateBinding(new GetterValueBinding<string>("map_texture", "get_texture_floats", () => systemManaged.textureFloatsJsonString));
             this.AddBinding(new TriggerBinding<string, float>("map_texture", "change_float_field", this.systemManaged.ChangeFloatField));
@@ -77,7 +93,7 @@ namespace MapTextureReplacer.Systems
 
             m_ActiveTab = new ValueBinding<string>("map_texture", "active_tab", "GRASS");
             this.AddBinding(m_ActiveTab);
-            this.AddBinding(new TriggerBinding<string>("map_texture", "active_tab", m_ActiveTab.Update));
+            this.AddBinding(new TriggerBinding<string>("map_texture", "active_tab", SetActiveTab));
         }
 
         public void SetWindowOpen(bool open)
@@ -85,8 +101,48 @@ namespace MapTextureReplacer.Systems
             if (open)
             {
                 systemManaged.PrepareTextureFloatSliders();
+                if (m_ActiveTab.value == "TEXTURE_PAINT") RefreshMapCoverage();
             }
             m_WindowOpen.Update(open);
+        }
+
+        public void SetActiveTab(string tab)
+        {
+            m_ActiveTab.Update(tab);
+            if (tab == "TEXTURE_PAINT") RefreshMapCoverage();
+        }
+
+        private void RefreshMapCoverage()
+        {
+            systemManaged.MeasurePaintCoverage(percent => m_MapCoverage.Update(percent));
+        }
+
+        public void ClearTexturePaint()
+        {
+            systemManaged.ClearTexturePaint();
+            m_MapCoverage.Update(0f);
+        }
+
+        //icons indexed by Extra slot (0-3), read once from the vanilla material brush prefabs
+        private string GetPaintBrushIcons()
+        {
+            if (m_PaintBrushIcons.Length == 0 && !m_TerraformingQuery.IsEmptyIgnoreFilter)
+            {
+                string[] icons = new string[4];
+                using (NativeArray<Entity> entities = m_TerraformingQuery.ToEntityArray(Allocator.Temp))
+                {
+                    foreach (Entity entity in entities)
+                    {
+                        if (m_PrefabSystem.TryGetPrefab(entity, out TerraformingPrefab prefab) && prefab.TryGet(out TerrainMaterialProperties props) && props.m_Type != TerrainMaterialType.None && prefab.TryGet(out UIObject ui))
+                        {
+                            icons[(int)props.m_Type - (int)TerrainMaterialType.Extra1] = ui.m_Icon;
+                        }
+                    }
+                }
+                m_PaintBrushIcons = JsonConvert.SerializeObject(icons);
+                Mod.log.Info($"Paint brush icons {m_PaintBrushIcons}");
+            }
+            return m_PaintBrushIcons;
         }
 
         public void ChangePack(string pack)

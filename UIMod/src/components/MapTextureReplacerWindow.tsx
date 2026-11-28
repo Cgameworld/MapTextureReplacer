@@ -10,6 +10,7 @@ import Slider from './Slider';
 import TextureSelect from './TextureSelect';
 import ToggleButton from './ToggleButton';
 import ClearTexturePaintButton from './ClearTexturePaintButton';
+import TexturePaintPrototype from './TexturePaintPrototype';
 import {
     WindowOpen$, SetWindowOpen, ActiveTab$, SetActiveTab,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
@@ -161,7 +162,7 @@ const MapTextureReplacerWindow: React.FC = () => {
         { value: 'loadzipfile', label: 'Load from zip...' },
     ];
 
-    const TABS: { id: string; label: string; width: number; content: React.ReactNode }[] = [
+    const TABS: { id: string; label: string; width: number; header?: React.ReactNode; content: React.ReactNode }[] = [
         {
             id: 'GRASS', label: 'Grass', width: 84, content: (
                 <>
@@ -190,17 +191,16 @@ const MapTextureReplacerWindow: React.FC = () => {
             )
         },
         {
-            id: 'TEXTURE_PAINT', label: 'Texture Paint', width: 139, content: (
+            id: 'TEXTURE_PAINT', label: 'Texture Paint', width: 139, header: <ClearTexturePaintButton />, content: (
                 <>
-                    {['Dry Paint', 'Lush Paint', 'Dirt Paint', 'Sand Paint'].map((name, i) => (
-                        <React.Fragment key={name}>
-                            <TextureSelect index={6 + i * 2} label={`${name} Diffuse`} packOptions={packOptions} />
-                            <TextureSelect index={7 + i * 2} label={`${name} Normal`} packOptions={packOptions} />
+                    <TexturePaintPrototype brushFields={(i) => (
+                        <>
+                            <TextureSelect index={6 + i * 2} label="Diffuse" packOptions={packOptions} />
+                            <TextureSelect index={7 + i * 2} label="Normal" packOptions={packOptions} />
                             <TilingSliderList group="extra" extra={i + 1} />
-                        </React.Fragment>
-                    ))}
+                        </>
+                    )} />
                     <ResetTilingButton group="extra" label="Texture Paint" resetTextures />
-                    <ClearTexturePaintButton />
                 </>
             )
         },
@@ -219,7 +219,7 @@ const MapTextureReplacerWindow: React.FC = () => {
 
     if (!open) return null;
 
-    const activeContent = (TABS.find(t => t.id === activeTab) ?? TABS[0]).content;
+    const active = TABS.find(t => t.id === activeTab) ?? TABS[0];
 
     return (
         <DraggablePanel title="Map Texture Replacer" onClose={() => SetWindowOpen(false)} style={{ width: '450rem' }}>
@@ -239,8 +239,10 @@ const MapTextureReplacerWindow: React.FC = () => {
                     ))}
                 </TabBar>
 
+                {active.header}
+
                 <Scrollable vertical trackVisibility="reserve" style={{ maxHeight: '570rem', marginTop: '8rem' }}>
-                    {activeContent}
+                    {active.content}
                 </Scrollable>
 
             </div>
