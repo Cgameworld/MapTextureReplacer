@@ -83,29 +83,13 @@
     pointer-events: none;
 }
 
-// renamed presets can be long, name tabs shrink with an ellipsis while the icon tabs keep their size
-.presetNameTab {
-    flex: 0 1 auto !important;
-    min-width: 0rem !important;
-}
-
 .presetTabLabel {
     display: flex;
     align-items: center;
     justify-content: center;
     white-space: nowrap;
-    min-width: 0rem;
-    overflow: hidden;
     padding-left: 12rem;
     padding-right: 12rem;
-}
-
-.presetTabName {
-    flex: 0 1 auto;
-    min-width: 0rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 .presetSettingsRow {

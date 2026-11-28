@@ -8,8 +8,11 @@ import styles from './MapTextureReplacerWindow.module.scss';
 import { getPortalContainer, ScrollableDropdown } from './Dropdown';
 import { Presets$, ShowPresetBar$, AddPreset, SelectPreset, DeletePreset } from '../bindings';
 
-// more presets than this collapse into the overflow menu, sized so the row never wraps at the 450rem window width
-const MAX_VISIBLE_TABS = 3;
+// bar space in average character widths at the 450rem window, measured: three tabs with 32 name characters plus the delete icon fill it exactly
+const BAR_CHARS = 43.5;
+const TAB_PADDING_CHARS = 3;
+const DELETE_ICON_CHARS = 2.5;
+const MORE_TAB_CHARS = 4.5;
 const ADD_ID = 'add';
 const MORE_ID = 'more';
 const SETTINGS_ID = 'settings';
@@ -44,11 +47,21 @@ export const useConfirmDeletePreset = (names: string[]) => {
     };
 };
 
-// first tabs in order, the selected one swapped into the last visible spot when it would otherwise be hidden
-const visibleIndices = (count: number, selected: number): number[] => {
-    const shown = Array.from({ length: Math.min(count, MAX_VISIBLE_TABS) }, (_, i) => i);
-    if (count > MAX_VISIBLE_TABS && !shown.includes(selected)) shown[shown.length - 1] = selected;
-    return shown;
+// all tabs if they fit, otherwise the selected one plus as many leading tabs as fit beside the overflow tab
+const visibleIndices = (names: string[], selected: number): number[] => {
+    const cost = (index: number) => (names[index]?.length ?? 0) + TAB_PADDING_CHARS + (index === selected && names.length > 1 ? DELETE_ICON_CHARS : 0);
+    const all = names.map((_, i) => i);
+    if (all.reduce((sum, i) => sum + cost(i), 0) <= BAR_CHARS) return all;
+
+    const shown = [selected];
+    let used = MORE_TAB_CHARS + cost(selected);
+    for (const index of all) {
+        if (index === selected) continue;
+        if (used + cost(index) > BAR_CHARS) break;
+        shown.push(index);
+        used += cost(index);
+    }
+    return shown.sort((a, b) => a - b);
 };
 
 const TabIcon: React.FC<{ src: string }> = ({ src }) => (
@@ -112,12 +125,13 @@ const PresetTabs: React.FC<PresetTabsProps> = ({ onLoadingChange, onToggleSettin
 
     // C# confirmed the switch (or the list changed under it)
     useEffect(() => { setPending(null); }, [active, names.length]);
-    useEffect(() => { if (names.length <= MAX_VISIBLE_TABS) setMenuOpen(false); }, [names.length]);
     useEffect(() => { onLoadingChange(pending !== null); }, [pending]);
 
     const selected = pending ?? active;
-    const shown = visibleIndices(names.length, selected);
+    const shown = names.length > 0 ? visibleIndices(names, selected) : [];
     const hidden = names.map((name, index) => ({ index, name })).filter(item => !shown.includes(item.index));
+
+    useEffect(() => { if (hidden.length === 0) setMenuOpen(false); }, [hidden.length]);
 
     // the tab highlight and Loading... render first, then the texture reload stalls the frame
     const select = (index: number) => {
@@ -159,9 +173,9 @@ const PresetTabs: React.FC<PresetTabsProps> = ({ onLoadingChange, onToggleSettin
             <TabBar className={styles.presetTabBar}>
                 <div className={styles.presetStripLead} />
                 {shown.map(index => (
-                    <Tab key={index} id={index} selectedId={selected} onSelect={onSelect} className={`${styles.presetTab} ${styles.presetNameTab}`}>
+                    <Tab key={index} id={index} selectedId={selected} onSelect={onSelect} className={styles.presetTab}>
                         <div className={styles.presetTabLabel}>
-                            <span className={styles.presetTabName}>{names[index]}</span>
+                            {names[index]}
                             {index === selected && names.length > 1 && pending === null && (
                                 <div className={`tinted-icon_iKo ${styles.presetDelete}`} style={{ maskImage: 'url(Media/Glyphs/Close.svg)' }} onClick={(e) => onDeleteClick(e, index)} />
                             )}

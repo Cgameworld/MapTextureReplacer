@@ -257,15 +257,19 @@ namespace MapTextureReplacer.Systems
 
         public void ApplyAllOverrides()
         {
-            if (m_overrides.Count == 0) return;
-
-            foreach (var kv in m_overrides)
+            foreach (KeyValuePair<string, (Texture tex, bool legacy)> kv in m_overrides)
             {
                 Shader.SetGlobalTexture(Shader.PropertyToID(kv.Key), kv.Value.tex);
             }
             RefreshGroupLegacy("Grass");
             RefreshGroupLegacy("Dirt");
             RefreshGroupLegacy("Rock");
+
+            //adjusted copies sit on top of the slot's base texture
+            foreach (KeyValuePair<string, (RenderTexture tex, Texture source)> kv in m_adjusted)
+            {
+                Shader.SetGlobalTexture(Shader.PropertyToID(kv.Key), kv.Value.tex);
+            }
         }
 
         //per-material legacy flag: 1 if any overridden slot in the group is legacy, 0 if overridden non-legacy,
