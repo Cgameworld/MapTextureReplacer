@@ -18,7 +18,10 @@ const DeleteTexturePaintDialog: React.FC = () => {
     useLayoutEffect(() => {
         let el: HTMLElement | null = contentRef.current;
         while (el && !el.classList.contains(DialogClasses.dialog)) el = el.parentElement;
-        if (el) el.style.width = '590rem';
+        if (el) {
+            el.style.width = '590rem',
+            el.style.marginTop = '-150rem'
+        };
     }, []);
 
     return (
