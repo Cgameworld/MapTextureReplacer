@@ -19,6 +19,7 @@ export const PaintCoverage$ = bindValue<number>(GROUP, "paint_coverage", -1);
 export const MapCoverage$ = bindValue<number>(GROUP, "map_coverage", -1);
 export const PaintBrushIcons$ =bindValue<string>(GROUP, "paint_brush_icons", "");
 export const TextureAdjustments$ = bindValue<string>(GROUP, "get_texture_adjustments", "[]");
+export const Presets$ = bindValue<string>(GROUP, "get_presets", "{}");
 
 // --- triggers (UI -> C#) ---
 export const ChangePack = (value: string) => trigger(GROUP, "change_pack", value);
@@ -36,3 +37,6 @@ export const SetRoadsideVisual = (enabled: boolean) => trigger(GROUP, "set_roads
 export const SetTextureAdjustment = (index: number, field: string, value: number) => trigger(GROUP, "set_texture_adjustment", index, field, value);
 export const SetTextureTint = (index: number, r: number, g: number, b: number) => trigger(GROUP, "set_texture_tint", index, r, g, b);
 export const ResetTextureAdjustment = (index: number) => trigger(GROUP, "reset_texture_adjustment", index);
+export const AddPreset = () => trigger(GROUP, "add_preset");
+export const SelectPreset = (index: number) => trigger(GROUP, "select_preset", index);
+export const DeletePreset = (index: number) => trigger(GROUP, "delete_preset", index);

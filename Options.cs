@@ -92,6 +92,8 @@ namespace MapTextureReplacer
                 ActiveDropdown = "none";
                 TilingFloatData = "";
                 TextureAdjustmentData = "";
+                PresetData = "";
+                ActivePreset = 0;
                 CurrentTilingVector = Vector4.zero;
 
                 m_MapTextureReplacerSystem = World.DefaultGameObjectInjectionWorld?.GetOrCreateSystemManaged<MapTextureReplacerSystem>();
@@ -112,6 +114,13 @@ namespace MapTextureReplacer
         [SettingsUIHidden]
         public string TextureAdjustmentData { get; set; }
 
+        //older .coc files have no entry, the first load turns the current settings into Preset 1
+        [SettingsUIHidden]
+        public string PresetData { get; set; }
+
+        [SettingsUIHidden]
+        public int ActivePreset { get; set; }
+
         //migration-only: absorbs the old Vector4 tiling from pre-1.6.0 saves so it can be converted
         //to TilingFloatData once on load, then zeroed and never written again
         [SettingsUIHidden]
@@ -127,6 +136,7 @@ namespace MapTextureReplacer
             ShowDownloadedPacks = true;
             ShowLocalPacks = true;
             ShowCameraHeight = false;
+            ActivePreset = 0;
             CurrentTilingVector = Vector4.zero;
         }
         private static void RefreshUI()

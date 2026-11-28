@@ -121,6 +121,7 @@ namespace MapTextureReplacer.Systems
             }
 
             LoadAdjustments();
+            LoadPresets();
 
             Dictionary<string, string> texturePackFolderSources = new Dictionary<string, string>();
 
@@ -1172,6 +1173,36 @@ namespace MapTextureReplacer.Systems
                 RestoreTilingDefaults();
                 m_terrainMaterialSystem.ApplyRenderSettings();
             }
+            LoadPresets();
+        }
+
+        //rebuilds the runtime overlay from the saved settings strings, used after a map load and when switching presets
+        public void ReapplySavedState()
+        {
+            //snapshot this map's pristine float defaults (for Reset) before applying any saved tiling
+            CaptureFloatDefaults();
+            ApplySavedTiling();
+            RefreshIgnoredRockTiling();
+            PrepareTextureFloatSliders();
+
+            for (int i = 0; i < textureSelectData.Count; i++)
+            {
+                string path = textureSelectData[i].Value;
+                if (path != "none")
+                {
+                    try
+                    {
+                        OpenImage(i, path);
+                    }
+                    catch (Exception ex)
+                    {
+                        Mod.errorLog.Error($"Couldn't load saved texture '{path}', check the file or pack still exists: {ex.Message}");
+                    }
+                }
+            }
+
+            //after the saved textures so each adjusted slot builds once from its final source
+            EnableAdjustments();
         }
 
         public void OnExitToMenu()

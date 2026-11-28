@@ -12,6 +12,7 @@ import ToggleButton from './ToggleButton';
 import ClearTexturePaintButton from './ClearTexturePaintButton';
 import PaintBrushFoldouts from './PaintBrushFoldouts';
 import TextureAdjustmentPanel from './TextureAdjustmentPanel';
+import PresetTabs from './PresetTabs';
 import {
     WindowOpen$, SetWindowOpen, ActiveTab$, SetActiveTab,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
@@ -240,6 +241,8 @@ const MapTextureReplacerWindow: React.FC = () => {
             attachment={adjustingIndex !== null ? <TextureAdjustmentPanel index={adjustingIndex} onClose={() => setAdjustingIndex(null)} /> : null}
         >
             <div style={{ padding: '8rem' }}>
+                <PresetTabs />
+
                 <div className="field_MBO" style={{ minHeight: '52.5rem', marginTop: '4rem' }}>
                     <div className="label_DGc label_ZLb">Base Pack</div>
                     <div style={{ width: '67%' }}>

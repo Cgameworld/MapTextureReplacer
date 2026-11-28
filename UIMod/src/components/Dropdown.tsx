@@ -15,8 +15,19 @@ interface ScrollableDropdownProps {
     itemCount: number;
 }
 
+// shared body-level container so popups aren't clipped by the panel
+export const getPortalContainer = (): HTMLElement => {
+    let container = document.getElementById('select-portal');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'select-portal';
+        document.body.appendChild(container);
+    }
+    return container;
+};
+
 // Scrollable container with a custom scrollbar matching the game UI.
-const ScrollableDropdown: React.FC<ScrollableDropdownProps> = ({ children, maxHeight, itemCount }) => {
+export const ScrollableDropdown: React.FC<ScrollableDropdownProps> = ({ children, maxHeight, itemCount }) => {
     const containerRef = useRef<HTMLDivElement | null>(null);
     const innerRef = useRef<HTMLDivElement | null>(null);
     const scrollAreaRef = useRef<HTMLDivElement | null>(null);
@@ -189,13 +200,7 @@ const Dropdown: React.FC<DropdownProps> = ({ options, selected, onSelectionChang
     };
 
     useEffect(() => {
-        let container = document.getElementById('select-portal');
-        if (!container) {
-            container = document.createElement('div');
-            container.id = 'select-portal';
-            document.body.appendChild(container);
-        }
-        setPortalContainer(container);
+        setPortalContainer(getPortalContainer());
 
         document.addEventListener('click', handleClickOutside, true);
         return () => {

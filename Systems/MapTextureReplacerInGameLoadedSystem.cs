@@ -119,24 +119,7 @@ namespace MapTextureReplacer.Systems
             yield return new WaitForEndOfFrame();
             yield return new WaitForEndOfFrame();
 
-            //snapshot this map's pristine float defaults (for Reset) before applying any saved tiling
-            m_mapTextureReplacerSystem.CaptureFloatDefaults();
-            m_mapTextureReplacerSystem.ApplySavedTiling();
-            m_mapTextureReplacerSystem.RefreshIgnoredRockTiling();
-            m_mapTextureReplacerSystem.PrepareTextureFloatSliders();
-
-            for (int i = 0; i < m_mapTextureReplacerSystem.textureSelectData.Count; i++)
-            {
-                if (m_mapTextureReplacerSystem.textureSelectData[i].Value != "none")
-                {
-                    m_mapTextureReplacerSystem.OpenImage(i, m_mapTextureReplacerSystem.textureSelectData[i].Value);
-                }
-            }
-
-            //after the saved textures so each adjusted slot builds once from its final source
-            m_mapTextureReplacerSystem.EnableAdjustments();
-
-            yield break;
+            m_mapTextureReplacerSystem.ReapplySavedState();
         }
         protected override void OnUpdate()
         {

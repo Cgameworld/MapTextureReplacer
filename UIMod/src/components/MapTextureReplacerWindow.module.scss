@@ -23,6 +23,39 @@
     padding-left: 13rem !important;
 }
 
+.presetTabBar {
+    flex-wrap: nowrap !important;
+    padding-top: 0rem !important;
+}
+
+.presetTabLabel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding-left: 12rem;
+    padding-right: 12rem;
+}
+
+.presetDelete {
+    flex: 0 0 auto;
+    width: 14rem;
+    height: 14rem;
+    margin-left: 8rem;
+    opacity: 0.7;
+}
+
+.presetDelete:hover {
+    opacity: 1;
+}
+
+.iconTabLabel {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36rem;
+}
+
 :global(.legacy-interface) .tabBar {
     border-bottom-style: none !important;
 }
