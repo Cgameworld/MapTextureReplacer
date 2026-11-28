@@ -1,4 +1,12 @@
-.foldout {
+// padding on the wrapper so the vanilla divider (border-top on each section) is inset too
+.foldouts {
+    padding-left: 12rem;
+    padding-right: 6rem;
+}
+
+.foldouts .foldout {
+    padding-left: 0;
+    padding-right: 0;
     margin-bottom: 6rem;
 }
 

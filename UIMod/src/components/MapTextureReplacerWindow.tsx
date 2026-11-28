@@ -162,7 +162,7 @@ const MapTextureReplacerWindow: React.FC = () => {
         { value: 'loadzipfile', label: 'Load from zip...' },
     ];
 
-    const TABS: { id: string; label: string; width: number; header?: React.ReactNode; content: React.ReactNode }[] = [
+    const TABS: { id: string; label: string; width: number; content: React.ReactNode }[] = [
         {
             id: 'GRASS', label: 'Grass', width: 84, content: (
                 <>
@@ -191,8 +191,9 @@ const MapTextureReplacerWindow: React.FC = () => {
             )
         },
         {
-            id: 'TEXTURE_PAINT', label: 'Texture Paint', width: 139, header: <ClearTexturePaintButton />, content: (
+            id: 'TEXTURE_PAINT', label: 'Texture Paint', width: 139, content: (
                 <>
+                    <ClearTexturePaintButton />
                     <PaintBrushFoldouts brushFields={(i) => (
                         <>
                             <TextureSelect index={6 + i * 2} label="Diffuse" packOptions={packOptions} />
@@ -238,8 +239,6 @@ const MapTextureReplacerWindow: React.FC = () => {
                         </Tab>
                     ))}
                 </TabBar>
-
-                {active.header}
 
                 <Scrollable vertical trackVisibility="reserve" style={{ maxHeight: '570rem', marginTop: '8rem' }}>
                     {active.content}

@@ -13,7 +13,7 @@ const PaintBrushFoldouts: React.FC<{ brushFields: (i: number) => React.ReactNode
     try { icons = JSON.parse(raw || '[]'); } catch { icons = []; }
 
     return (
-        <>
+        <div className={styles.foldouts}>
             {BRUSHES.map((name, i) => (
                 <InfoSectionFoldout
                     key={name}
@@ -29,7 +29,7 @@ const PaintBrushFoldouts: React.FC<{ brushFields: (i: number) => React.ReactNode
                     <div className={styles.foldBody}>{brushFields(i)}</div>
                 </InfoSectionFoldout>
             ))}
-        </>
+        </div>
     );
 };
 

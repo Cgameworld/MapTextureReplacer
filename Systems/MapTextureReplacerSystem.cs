@@ -760,7 +760,7 @@ namespace MapTextureReplacer.Systems
                 entries.Add(new
                 {
                     name = entry.Key,
-                    label = PrettyFieldLabel(entry.Key),
+                    label = ExtraIndexOf(entry.Key) > 0 ? StripExtraPrefix(PrettyFieldLabel(entry.Key)) : PrettyFieldLabel(entry.Key),
                     value = entry.Value,
                     min,
                     max,
@@ -1246,6 +1246,10 @@ namespace MapTextureReplacer.Systems
 
         private static string RenameExtras(string label) =>
             Regex.Replace(label, "Extra ?([1-4])", m => ExtraDisplayNames[int.Parse(m.Groups[1].Value) - 1]);
+
+        //extra fields sit inside their brush foldout, so the brush name is redundant
+        private static string StripExtraPrefix(string label) =>
+            Regex.Replace(label, "^(" + string.Join("|", ExtraDisplayNames) + ") ", "");
 
         private static string TryReadPackName(string jsonPath)
         {
