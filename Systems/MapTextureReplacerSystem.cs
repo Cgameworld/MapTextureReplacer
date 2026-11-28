@@ -575,15 +575,23 @@ namespace MapTextureReplacer.Systems
             }
         }
 
+        private const int CoverageSampleSize = 512;
+
         //read-only GPU readback of the playable area paint, an unpainted (released) splatmap reports 0
+        //the 4096 splatmap is downsampled on the GPU first so the main-thread scan stays small
         public void MeasurePaintCoverage(Action<float> onMeasured, Action onFailed = null)
         {
             if (HasActiveTerrain())
             {
                 if (m_terrainMaterialSystem.UserSplatmap is RenderTexture splatmap)
                 {
-                    AsyncGPUReadback.Request(splatmap, 0, request =>
+                    RenderTexture sample = RenderTexture.GetTemporary(CoverageSampleSize, CoverageSampleSize, 0, splatmap.graphicsFormat);
+                    RenderTexture previousActive = RenderTexture.active;
+                    Graphics.Blit(splatmap, sample);
+                    RenderTexture.active = previousActive;
+                    AsyncGPUReadback.Request(sample, 0, request =>
                     {
+                        RenderTexture.ReleaseTemporary(sample);
                         if (request.hasError)
                         {
                             Mod.log.Info("Paint coverage readback failed");
@@ -603,7 +611,7 @@ namespace MapTextureReplacer.Systems
             }
         }
 
-        //R8G8 splatmap read as 4 texels per ulong, any non-zero texel counts as painted
+        //R8G8 sample read as 4 texels per ulong, any non-zero texel counts as painted
         private static float PaintCoveragePercent(AsyncGPUReadbackRequest request)
         {
             NativeArray<ulong> packed = request.GetData<ulong>();
