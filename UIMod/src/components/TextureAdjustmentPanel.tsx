@@ -6,7 +6,7 @@ import { PanelFrame } from './DraggablePanel';
 import Slider from './Slider';
 import { TextureAdjustments$, SetTextureAdjustment, SetTextureTint, ResetTextureAdjustment } from '../bindings';
 
-interface TextureAdjustment {
+export interface TextureAdjustment {
     Brightness: number;
     Contrast: number;
     Saturation: number;
@@ -48,9 +48,17 @@ export const isNormalSlot = (index: number) => index % 2 === 1;
 
 export const slotTitle = (index: number) => `${MATERIAL_NAMES[Math.floor(index / 2)] ?? 'Texture'} ${isNormalSlot(index) ? 'Normal' : 'Diffuse'}`;
 
-const useAdjustment = (index: number): TextureAdjustment => {
+export const useAdjustment = (index: number): TextureAdjustment => {
     const raw = useValue(TextureAdjustments$);
     try { return { ...DEFAULT_ADJUSTMENT, ...(JSON.parse(raw || '[]')[index] ?? {}) }; } catch { return DEFAULT_ADJUSTMENT; }
+};
+
+// mirrors C# TextureAdjustment.IsIdentity
+export const isAdjusted = (index: number, a: TextureAdjustment): boolean => {
+    const changed = (value: number, identity: number) => Math.abs(value - identity) > 1e-4;
+    return isNormalSlot(index)
+        ? changed(a.NormalStrength, 100) || changed(a.Rotation, 0)
+        : changed(a.Brightness, 0) || changed(a.Contrast, 0) || changed(a.Saturation, 0) || changed(a.TintStrength, 0);
 };
 
 // mirrored locally so the open picker doesn't wait on the C# round trip

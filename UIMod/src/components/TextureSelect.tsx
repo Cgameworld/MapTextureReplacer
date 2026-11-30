@@ -3,7 +3,8 @@ import { useValue } from 'cs2/api';
 import engine from 'cohtml/cohtml';
 import { VanillaComponentsResolver } from '../../types/internal';
 import Dropdown, { DropdownOption } from './Dropdown';
-import { isNormalSlot } from './TextureAdjustmentPanel';
+import PaletteIcon from './PaletteIcon';
+import { isNormalSlot, isAdjusted, useAdjustment } from './TextureAdjustmentPanel';
 import { TextureSelectData$, OpenImage, ResetTexture } from '../bindings';
 
 interface TextureSelectProps {
@@ -17,6 +18,7 @@ interface TextureSelectProps {
 const TextureSelect: React.FC<TextureSelectProps> = ({ index, label, packOptions, adjustingIndex, onAdjust }) => {
     const { DescriptionTooltip } = VanillaComponentsResolver.instance;
     const raw = useValue(TextureSelectData$);
+    const adjustment = useAdjustment(index);
 
     const entry = useMemo<{ Key: string; Value: string }>(() => {
         try {
@@ -71,7 +73,7 @@ const TextureSelect: React.FC<TextureSelectProps> = ({ index, label, packOptions
                     style={{ flex: '0 0 auto', height: '35rem', padding: '1rem 3.5rem 0rem' }}
                     onClick={() => { onAdjust(index); engine.trigger('audio.playSound', 'select-item', 1); }}
                 >
-                    <div className="tinted-icon_iKo icon_OPJ" style={{ maskImage: 'url(Media/Game/Icons/NewUI/Palette_Button.svg)', width: '34rem', height: '34rem', marginRight: '0rem' }} />
+                    <PaletteIcon filled={isAdjusted(index, adjustment)} />
                 </button>
             </DescriptionTooltip>
         </div>
