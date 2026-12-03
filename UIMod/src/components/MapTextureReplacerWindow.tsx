@@ -18,7 +18,7 @@ import {
     WindowOpen$, SetWindowOpen, ActiveTab$, SetActiveTab,
     DetectedPacks$, ActivePackDropdown$, TexturePack$, TextureFloats$, RoadsideVisual$,
     ChangePack, SetActivePackDropdown, ResetTextureSelectData, OpenTextureZip,
-    ChangeFloatField, ResetTiling, ResetGroupTextures, SetRoadsideVisual,
+    ChangeFloatField, ResetTiling, ResetGroupTextures, SetRoadsideVisual, TextScale$,
 } from '../bindings';
 
 // mirrors the vanilla Gameplay > Roadside Visuals option
@@ -106,6 +106,7 @@ const MapTextureReplacerWindow: React.FC = () => {
     const detected = useValue(DetectedPacks$);
     const texturePack = useValue(TexturePack$);
     const activeTab = useValue(ActiveTab$);
+    const textScale = useValue(TextScale$);
 
     const [selectedPack, setSelectedPack] = useState<string>(persistedPack);
     const [zipOptions, setZipOptions] = useState<DropdownOption[]>([]);
@@ -266,7 +267,7 @@ const MapTextureReplacerWindow: React.FC = () => {
                 <TabBar className={styles.tabBar}>
                     {TABS.map(tab => (
                         <Tab key={tab.id} id={tab.id} selectedId={activeTab} onSelect={onSelectTab} className={styles.tab}>
-                            <div className={styles.tabLabel} style={{ width: `${tab.width}rem` }}>{tab.label}</div>
+                            <div className={styles.tabLabel} style={{ width: `${tab.width * textScale}rem` }}>{tab.label}</div>
                         </Tab>
                     ))}
                 </TabBar>

@@ -22,6 +22,9 @@ export const TextureAdjustments$ = bindValue<string>(GROUP, "get_texture_adjustm
 export const Presets$ = bindValue<string>(GROUP, "get_presets", "{}");
 export const ShowPresetBar$ = bindValue<boolean>(GROUP, "show_preset_bar", true);
 
+// --- vanilla interface options ---
+export const TextScale$ = bindValue<number>("options", "textScale", 1);
+
 // --- triggers (UI -> C#) ---
 export const ChangePack = (value: string) => trigger(GROUP, "change_pack", value);
 export const SetActivePackDropdown = (value: string) => trigger(GROUP, "set_active_pack_dropdown", value);

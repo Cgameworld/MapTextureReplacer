@@ -6,9 +6,9 @@ import engine from 'cohtml/cohtml';
 import { VanillaComponentsResolver } from '../../types/internal';
 import styles from './MapTextureReplacerWindow.module.scss';
 import { getPortalContainer, ScrollableDropdown } from './Dropdown';
-import { Presets$, ShowPresetBar$, AddPreset, SelectPreset, DeletePreset } from '../bindings';
+import { Presets$, ShowPresetBar$, TextScale$, AddPreset, SelectPreset, DeletePreset } from '../bindings';
 
-// bar space in average character widths at the 450rem window, measured: three tabs with 32 name characters plus the delete icon fill it exactly
+// bar space in average character widths at the 450rem window and 100% text scale, measured: three tabs with 32 name characters plus the delete icon fill it exactly
 const BAR_CHARS = 43.5;
 const TAB_PADDING_CHARS = 3;
 const DELETE_ICON_CHARS = 2.5;
@@ -48,16 +48,16 @@ export const useConfirmDeletePreset = (names: string[]) => {
 };
 
 // all tabs if they fit, otherwise the selected one plus as many leading tabs as fit beside the overflow tab
-const visibleIndices = (names: string[], selected: number): number[] => {
+const visibleIndices = (names: string[], selected: number, barChars: number): number[] => {
     const cost = (index: number) => (names[index]?.length ?? 0) + TAB_PADDING_CHARS + (index === selected && names.length > 1 ? DELETE_ICON_CHARS : 0);
     const all = names.map((_, i) => i);
-    if (all.reduce((sum, i) => sum + cost(i), 0) <= BAR_CHARS) return all;
+    if (all.reduce((sum, i) => sum + cost(i), 0) <= barChars) return all;
 
     const shown = [selected];
     let used = MORE_TAB_CHARS + cost(selected);
     for (const index of all) {
         if (index === selected) continue;
-        if (used + cost(index) > BAR_CHARS) break;
+        if (used + cost(index) > barChars) break;
         shown.push(index);
         used += cost(index);
     }
@@ -118,6 +118,7 @@ const PresetTabs: React.FC<PresetTabsProps> = ({ onLoadingChange, onToggleSettin
     const { TabBar, Tab, DescriptionTooltip } = VanillaComponentsResolver.instance;
     const { names, active } = usePresets();
     const showBar = useValue(ShowPresetBar$);
+    const textScale = useValue(TextScale$);
     const confirmDelete = useConfirmDeletePreset(names);
     const [pending, setPending] = useState<number | null>(null);
     const [menuOpen, setMenuOpen] = useState(false);
@@ -128,7 +129,7 @@ const PresetTabs: React.FC<PresetTabsProps> = ({ onLoadingChange, onToggleSettin
     useEffect(() => { onLoadingChange(pending !== null); }, [pending]);
 
     const selected = pending ?? active;
-    const shown = names.length > 0 ? visibleIndices(names, selected) : [];
+    const shown = names.length > 0 ? visibleIndices(names, selected, BAR_CHARS / textScale) : [];
     const hidden = names.map((name, index) => ({ index, name })).filter(item => !shown.includes(item.index));
 
     useEffect(() => { if (hidden.length === 0) setMenuOpen(false); }, [hidden.length]);

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import engine from 'cohtml/cohtml';
+import { useRem } from 'cs2/utils';
 
 interface PanelFrameProps {
     title: string;
@@ -45,6 +46,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({ title, onClose, style, 
     const [position, setPosition] = useState({ top: 60, left: 10 });
     const [dragging, setDragging] = useState(false);
     const relRef = useRef({ x: 0, y: 0 }); // cursor offset within the panel
+    const rem = useRem();
 
     const onMouseDown = (e: React.MouseEvent) => {
         if (e.button !== 0) return; // left button only
@@ -63,7 +65,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({ title, onClose, style, 
         if (!dragging) return;
 
         const onMouseMove = (e: MouseEvent) => {
-            setPosition({ top: e.clientY - relRef.current.y, left: e.clientX - relRef.current.x });
+            setPosition({ top: (e.clientY - relRef.current.y) / rem, left: (e.clientX - relRef.current.x) / rem });
             e.stopPropagation();
             e.preventDefault();
         };
@@ -76,7 +78,7 @@ const DraggablePanel: React.FC<DraggablePanelProps> = ({ title, onClose, style, 
             window.removeEventListener('mousemove', onMouseMove);
             window.removeEventListener('mouseup', onMouseUp);
         };
-    }, [dragging]);
+    }, [dragging, rem]);
 
     return (
         <div style={{ position: 'absolute', top: position.top + 'rem', left: position.left + 'rem', display: 'flex', flexDirection: 'row', alignItems: 'flex-start' }}>
