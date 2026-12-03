@@ -59,7 +59,7 @@ If you like this mod be sure to leave an upvote! Thanks
   <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
   <ChangeLog>
 # v4.0
-- Full support for 1.7.0f patch biome themes
+- Full support for 1.7.0f1 patch biome themes
 - Redesigned main window with tabs arranged in two rows
 
 Presets:
@@ -79,7 +79,7 @@ Texture Paint Tab (renamed from Painted):
 - Collapsible section for each texture paint brush type
 - "Extra" textures now use the in-game texture brush names
 - Label showing how much of the map is covered by texture paint
-- Warning when choosing a pre 1.6.0f pack on a heavily painted map
+- Warning when choosing a pre 1.6.0f1 pack on a heavily painted map
 - Utility to delete all texture paint on a map
   </ChangeLog>
   <!--External link. supported types are discord, github, youtube, twitch, x, paypal, patreon-->
