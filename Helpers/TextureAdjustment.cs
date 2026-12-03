@@ -16,12 +16,13 @@ namespace MapTextureReplacer.Helpers
         public float TintR = 1f;
         public float TintG = 1f;
         public float TintB = 1f;
+        public float Shine;
         public float NormalStrength = 100f;
         public float Rotation;
 
         public bool IsIdentity(bool normal) => normal
             ? Mathf.Approximately(NormalStrength, 100f) && Mathf.Approximately(Rotation, 0f)
-            : Mathf.Approximately(Brightness, 0f) && Mathf.Approximately(Contrast, 0f) && Mathf.Approximately(Saturation, 0f) && Mathf.Approximately(TintStrength, 0f);
+            : Mathf.Approximately(Brightness, 0f) && Mathf.Approximately(Contrast, 0f) && Mathf.Approximately(Saturation, 0f) && Mathf.Approximately(TintStrength, 0f) && Mathf.Approximately(Shine, 0f);
 
         public TextureAdjustment Clone() => (TextureAdjustment)MemberwiseClone();
 
@@ -35,6 +36,7 @@ namespace MapTextureReplacer.Helpers
                 case nameof(Contrast): Contrast = value; return true;
                 case nameof(Saturation): Saturation = value; return true;
                 case nameof(TintStrength): TintStrength = value; return true;
+                case nameof(Shine): Shine = value; return true;
                 case nameof(NormalStrength): NormalStrength = value; return true;
                 case nameof(Rotation): Rotation = value; return true;
                 default: return false;
@@ -50,6 +52,7 @@ namespace MapTextureReplacer.Helpers
     }
 
     //diffuse pixels are the stored sRGB bytes so the adjustments behave like an image editor
+    //diffuse alpha is linear smoothness, shine lerps it toward 1 so the variation is kept
     //normal pixels only touch RG (tangent XY), B and A are left as-is for both legacy and new packing
     [BurstCompile]
     public struct AdjustPixelsJob : IJobParallelFor
@@ -61,6 +64,7 @@ namespace MapTextureReplacer.Helpers
         public float Saturation;
         public float TintStrength;
         public float3 Tint;
+        public float Shine;
         public float Strength;
         public float Cos;
         public float Sin;
@@ -77,6 +81,7 @@ namespace MapTextureReplacer.Helpers
                 Saturation = 1f + adjustment.Saturation / 100f,
                 TintStrength = adjustment.TintStrength / 100f,
                 Tint = new float3(adjustment.TintR, adjustment.TintG, adjustment.TintB),
+                Shine = math.saturate(adjustment.Shine / 100f),
                 Strength = adjustment.NormalStrength / 100f,
                 Cos = math.cos(radians),
                 Sin = math.sin(radians),
@@ -105,6 +110,7 @@ namespace MapTextureReplacer.Helpers
                 pixel.r = ToByte(color.x);
                 pixel.g = ToByte(color.y);
                 pixel.b = ToByte(color.z);
+                pixel.a = ToByte(math.lerp(pixel.a / 255f, 1f, Shine));
             }
             Pixels[index] = pixel;
         }

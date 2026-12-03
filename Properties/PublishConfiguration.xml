@@ -62,8 +62,8 @@ If you like this mod be sure to leave an upvote! Thanks
 * Ability to add multiple configuration presets
 * Added presets tab and settings panel to custiomize naming and arrangement
 * Roadside texture paint adjustment
-* Brightness, constrast, saturation, gloss and tint controls for diffuse textures
-* Strength, rotation controls for normal textures
+* Brightness, constrast, saturation, shine and tint controls for diffuse textures
+* Strength and rotation controls for normal textures
 * Renamed Painted tab to Texture Paint and added collapsable sections
 * Assigned in game texture brush names to "Extra" textures
 * Added Button to Delete All Texture Paint on a map

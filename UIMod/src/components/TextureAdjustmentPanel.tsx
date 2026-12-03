@@ -14,6 +14,7 @@ export interface TextureAdjustment {
     TintR: number;
     TintG: number;
     TintB: number;
+    Shine: number;
     NormalStrength: number;
     Rotation: number;
 }
@@ -30,6 +31,7 @@ const DIFFUSE_FIELDS: AdjustmentField[] = [
     { field: 'Brightness', label: 'Brightness', min: -100, max: 100 },
     { field: 'Contrast', label: 'Contrast', min: -100, max: 100 },
     { field: 'Saturation', label: 'Saturation', min: -100, max: 100 },
+    { field: 'Shine', label: 'Shine', min: 0, max: 100 },
 ];
 
 const NORMAL_FIELDS: AdjustmentField[] = [
@@ -41,7 +43,7 @@ const NORMAL_FIELDS: AdjustmentField[] = [
 const MATERIAL_NAMES = ['Grass', 'Dirt', 'Rock', 'Dry Paint', 'Lush Paint', 'Dirt Paint', 'Sand Paint'];
 
 const DEFAULT_ADJUSTMENT: TextureAdjustment = {
-    Brightness: 0, Contrast: 0, Saturation: 0, TintStrength: 0, TintR: 1, TintG: 1, TintB: 1, NormalStrength: 100, Rotation: 0,
+    Brightness: 0, Contrast: 0, Saturation: 0, TintStrength: 0, TintR: 1, TintG: 1, TintB: 1, Shine: 0, NormalStrength: 100, Rotation: 0,
 };
 
 export const isNormalSlot = (index: number) => index % 2 === 1;
@@ -58,7 +60,7 @@ export const isAdjusted = (index: number, a: TextureAdjustment): boolean => {
     const changed = (value: number, identity: number) => Math.abs(value - identity) > 1e-4;
     return isNormalSlot(index)
         ? changed(a.NormalStrength, 100) || changed(a.Rotation, 0)
-        : changed(a.Brightness, 0) || changed(a.Contrast, 0) || changed(a.Saturation, 0) || changed(a.TintStrength, 0);
+        : changed(a.Brightness, 0) || changed(a.Contrast, 0) || changed(a.Saturation, 0) || changed(a.TintStrength, 0) || changed(a.Shine, 0);
 };
 
 // mirrored locally so the open picker doesn't wait on the C# round trip
