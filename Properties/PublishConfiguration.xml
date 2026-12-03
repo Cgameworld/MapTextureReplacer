@@ -50,15 +50,24 @@ If you like this mod be sure to leave an upvote! Thanks
   <!--Link to the forum post where the mod can be discussed-->
   <ForumLink Value="https://forum.paradoxplaza.com/forum/threads/map-texture-replacer.1644700/" />
   <!--Version of the mod-->
-  <ModVersion Value="3.0.1" />
+  <ModVersion Value="4.0" />
   <!--Recommended version of the base game to use the mod-->
   <GameVersion Value="1.*" />
   <!--Dependency for the mod, can be set multiple times-->
   <Dependency Id="" />
   <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
   <ChangeLog>
-# v3.1
-* Added new tabs?
+# v4.0
+* Full support of 1.7.0f patch biome themes
+* Ability to add multiple configuration presets
+* Added presets tab and settings panel to custiomize naming and arrangement
+* Roadside texture paint adjustment
+* Brightness, constrast, saturation, gloss and tint controls for diffuse textures
+* Strength, rotation controls for normal textures
+* Renamed Painted tab to Texture Paint and added collapsable sections
+* Assigned in game texture brush names to "Extra" textures
+* Added Button to Delete All Texture Paint on a map
+* Added label displaying Texture Paint Coverage on map
   </ChangeLog>
   <!--External link. supported types are discord, github, youtube, twitch, x, paypal, patreon-->
   <ExternalLink Type="youtube" Url="https://www.youtube.com/watch?v=SVhGONBBeIw" />
