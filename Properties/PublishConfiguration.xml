@@ -59,20 +59,20 @@ If you like this mod be sure to leave an upvote! Thanks
   <!--Change log for new version. Single line or multi line. Supports minimal markdown subset-->
   <ChangeLog>
 # v4.0
-- Full support for patch 1.7.0f biome themes
+- Full support for 1.7.0f patch biome themes
 - Redesigned main window with tabs arranged in two rows
 
 Presets:
-- New Preset Bar to save multiple configuration presets and switch between them
-- Preset settings panel to rename and reorder presets
+- New preset bar to save multiple configurations and switch between them
+- Preset settings panel to rename, reorder and remove presets
 - Option to hide the preset bar
 
 Roadside Tab (new):
-- Adjustments for material texture, margin, noise
-- Roadside Visuals on/off toggle, synced with the game setting
+- Adjustments for material texture, margin, and noise
+- Roadside visuals on/off toggle, synced with the game setting
 
 Texture Adjustments (all texture tabs):
-- Brightness, contrast, saturation, shine and tint controls for diffuse textures
+- Brightness, contrast, saturation, shine, and tint controls for diffuse textures
 - Strength and rotation controls for normal textures
 
 Texture Paint Tab (renamed from Painted):
